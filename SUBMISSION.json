@@ -13,7 +13,7 @@
   "tech_stack": ["FastAPI", "React", "TypeScript", "Vite", "PostgreSQL", "Docker", "GitHub Actions", "Render"],
   "ai_tools_used": ["Claude Code"],
   "team_members": [
-    { "name": "Ad Soyad 1", "student_id": "202XXXX", "github_username": "DevVettel", "role": "Genetik Motor, Backend & DB" },
-    { "name": "Ad Soyad 2", "student_id": "202XXXX", "github_username": "user2", "role": "Frontend, DevOps & CI/CD" }
+    { "name": "Enes Öztürk", "student_id": "242802073", "github_username": "DevVettel", "role": "Genetik Motor, Backend & DB" },
+    { "name": "Emre Alma", "student_id": "242804014", "github_username": "emrealmaa", "role": "Frontend, DevOps & CI/CD" }
   ]
 }
