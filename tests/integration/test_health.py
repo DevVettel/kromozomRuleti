@@ -15,9 +15,9 @@ def test_health_returns_ok_with_version() -> None:
     assert body["version"] == __version__
 
 
-def test_unknown_route_returns_404() -> None:
+def test_unknown_api_route_returns_404() -> None:
     client = TestClient(create_app())
 
-    response = client.get("/olmayan-yol")
+    response = client.get("/api/olmayan-yol")
 
     assert response.status_code == 404
