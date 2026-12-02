@@ -13,8 +13,9 @@ her zaman görünür kalmalıdır.
 Ürün vaadi: *"Soyağacını çiz, hangi kalıtım modellerinin mümkün olduğunu gerekçesiyle gör,
 sonraki çocuğun riskini hesapla."*
 
-Ayrıntılar: `docs/01_PRD.md` (ne yapıyoruz), `docs/02_ARCHITECTURE.md` (nasıl yapıyoruz).
-Bir özelliğe başlamadan önce ikisini oku.
+Ayrıntılar: `docs/01_PRD.md` (ne yapıyoruz), `docs/02_ARCHITECTURE.md` (nasıl yapıyoruz),
+`docs/ROADMAP.md` (hangi fazdayız, sırada ne var). Bir özelliğe başlamadan önce üçünü oku;
+istenen iş içinde bulunulan fazın kapsamı dışındaysa bunu belirt.
 
 ## 2. Dizin düzeni
 
