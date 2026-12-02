@@ -1,0 +1,32 @@
+# Yerel çalıştırma: cp .env.example .env && docker compose up --build
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      # Compose ağında veritabanı "db" adıyla erişilir; .env'deki localhost değerini ezer.
+      DATABASE_URL: postgresql+psycopg://kromozom:kromozom@db:5432/kromozom
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kromozom
+      POSTGRES_PASSWORD: kromozom
+      POSTGRES_DB: kromozom
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kromozom -d kromozom"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

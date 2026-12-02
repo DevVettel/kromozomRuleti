@@ -1,0 +1,31 @@
+# Ortam ve gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Editör ve sistem
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Teslim dosyaları (repoda değil, zip'te)
+repo_bundle.txt
+git_history.txt

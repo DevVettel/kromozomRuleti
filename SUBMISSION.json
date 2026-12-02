@@ -1,0 +1,19 @@
+{
+  "project_name": "Kromozom Ruleti - Soyağacından Kalıtım Modeli ve Risk Analizi",
+  "live_url": "https://kromozom-ruleti.onrender.com",
+  "health_endpoint": "https://kromozom-ruleti.onrender.com/health",
+  "repo_url": "https://github.com/DevVettel/kromozomRuleti",
+  "ci_run_url": "https://github.com/DevVettel/kromozomRuleti/actions/runs/DOLDURULACAK",
+  "demo_video_url": "https://youtu.be/DOLDURULACAK",
+  "demo_timestamps": {
+    "live_product_walkthrough": "00:15",
+    "core_logic_and_error_case": "01:40",
+    "ci_cd_and_ai_workflow": "03:10"
+  },
+  "tech_stack": ["FastAPI", "React", "TypeScript", "Vite", "PostgreSQL", "Docker", "GitHub Actions", "Render"],
+  "ai_tools_used": ["Claude Code"],
+  "team_members": [
+    { "name": "Ad Soyad 1", "student_id": "202XXXX", "github_username": "DevVettel", "role": "Genetik Motor, Backend & DB" },
+    { "name": "Ad Soyad 2", "student_id": "202XXXX", "github_username": "user2", "role": "Frontend, DevOps & CI/CD" }
+  ]
+}
