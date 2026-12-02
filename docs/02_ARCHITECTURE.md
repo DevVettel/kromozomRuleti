@@ -97,7 +97,7 @@ hastalık alel frekansı `q` = 0.01, de novo mutasyon yok.
 | **AR** otozomal resesif | DD, Dd, dd | DD, Dd, dd | yalnızca `DD` | Her ebeveynden 1/2 olasılıkla bir alel |
 | **XLD** X'e bağlı dominant | XᴰXᴰ, XᴰXᵈ, XᵈXᵈ | XᴰY, XᵈY | en az bir `Xᴰ` | Kız: babanın X'i + annenin X'lerinden biri. Oğul: annenin X'lerinden biri + babanın Y'si |
 | **XLR** X'e bağlı resesif | XᴰXᴰ, XᴰXᵈ, XᵈXᵈ | XᴰY, XᵈY | kadın `XᴰXᴰ`, erkek `XᴰY` | XLD ile aynı |
-| **YL** Y'ye bağlı | — (Y yok) | Yᴰ, Yᵈ | erkek `Yᴰ` | Oğul babanın Y'sini alır; kadın asla etkilenmez |
+| **YL** Y'ye bağlı | XX (Y yok, tek genotip) | Yᴰ, Yᵈ | erkek `Yᴰ` | Oğul babanın Y'sini alır; kadın asla etkilenmez |
 | **MT** mitokondriyal | Mᴰ, Mᵈ | Mᴰ, Mᵈ | `Mᴰ` | Çocuk annenin mitokondrisini alır, babanınkini asla |
 
 Cinsiyeti bilinmeyen (`U`) bireylerde her iki cinsiyetin genotipleri birlikte değerlendirilir.
