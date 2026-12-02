@@ -48,11 +48,20 @@ cp .env.example .env
 uvicorn app.main:app --reload --app-dir src/backend
 ```
 
+**Frontend (ayrı terminalde):**
+
+```bash
+cd src/frontend
+npm ci
+npm run dev   # http://localhost:5173 — /api ve /health istekleri :8000'e proxy'lenir
+```
+
 **Testler ve lint:**
 
 ```bash
 pytest
 ruff check . && ruff format --check .
+cd src/frontend && npm run lint && npm run typecheck && npm test
 ```
 
 ## Ekip
