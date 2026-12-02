@@ -1,0 +1,43 @@
+"""Uygulama fabrikası: router'ları, loglamayı ve ortak hata biçimini bağlar."""
+
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app import __version__
+from app.api import health
+from app.config import get_settings
+
+logger = logging.getLogger("kromozom_ruleti")
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    logging.basicConfig(
+        level=settings.log_level,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+
+    app = FastAPI(title="Kromozom Ruleti", version=__version__)
+    app.include_router(health.router)
+
+    @app.exception_handler(Exception)
+    async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
+        # Beklenmeyen her hata yığın iziyle loglanır; istemciye iç ayrıntı sızdırılmaz.
+        logger.exception("Beklenmeyen hata: %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": {
+                    "code": "internal_error",
+                    "message": "Beklenmeyen bir sunucu hatası oluştu.",
+                    "details": {},
+                }
+            },
+        )
+
+    return app
+
+
+app = create_app()
