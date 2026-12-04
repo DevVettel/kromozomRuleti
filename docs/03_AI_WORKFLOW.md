@@ -54,3 +54,17 @@ davranış değişmez. Mimari kararlar `docs/02_ARCHITECTURE.md` içindeki ADR'l
   ebeveyn genotiplerinin soyağacından kesin çıktığı bir aileyle sınırlandırıldı
   (etkilenmiş çocuklu iki etkilenmemiş ebeveyn, AR → ikisi de `Dd` → oran 0.25).
 - **Ders:** Olasılıksal bir özelliğin kabul ölçütü yazılırken "neye koşullu?" sorusu açıkça sorulmalı.
+
+### Vaka 3 — Dokümandaki örnek yanıtta imkânsız bir sayı
+- **Ne oldu:** YZ, `02_ARCHITECTURE.md`'deki `POST /api/analyze` örnek yanıtını yazarken
+  "iki etkilenmemiş ebeveyn, bir etkilenmiş kız" ailesi için AR'nin sonsalını `0.9612` olarak
+  uydurmuştu. Bu ailede etkilenmiş kız diğer beş modelin hepsini eler (AD/XLD: etkilenmemiş
+  ebeveynler, XLR: etkilenmemiş baba, YL: kadın, MT: etkilenmemiş anne); tek tutarlı model
+  kalınca sonsal tanım gereği 1'dir. Gerçekçi görünen ama yanlış bu sayı, frontend'in mock
+  verisine ya da bir kabul testine taşınabilirdi.
+- **Tespit ve düzeltme:** API yanıt modelleri sabitlenirken (issue #12) örnek yanıtlar elle
+  değil, motorun gerçek çıktısından üretildi (`tests/fixtures/build.py`) ve doküman bunlarla
+  karşılaştırıldı; fark burada ortaya çıktı. Dokümandaki örnek gerçek değerle düzeltildi,
+  `tests/unit/test_fixtures.py` örnek dosyaların motorla aynı kalmasını artık otomatik denetliyor.
+- **Ders:** Dokümandaki sayısal örnekler "temsilî" bile olsa koddan üretilmeli; YZ'nin
+  yazdığı makul görünen sayılar en zor fark edilen hatalardır.

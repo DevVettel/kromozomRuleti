@@ -123,11 +123,17 @@ P(G, F | model) = Π_kurucu P(g_i | q)            # Hardy–Weinberg önseli
                 × Π_herkes P(f_i | g_i)            # penetrans
 ```
 
-Genotip atamaları topolojik sırayla (kurucular önce) derinlik öncelikli gezilir; çocuğun
-yalnızca ebeveynleriyle uyumlu genotipleri denenir. Fenotipi bilinmeyen ve torunu olmayan
-bireyler toplamda 1'e katkı yaptığı için baştan budanır. Bu iki budama sayesinde
-gezilen durum sayısı pratikte çok küçüktür. Yine de üst sınır `MAX_STATES` aşılırsa model
-için `status: "too_complex"` döner; sistem asla askıda kalmaz.
+Genotip atamaları "ebeveynler önce" sırasıyla derinlik öncelikli gezilir; dışarıdan
+evlenen bir kurucu ilk çocuğundan hemen önce atanır. Çocuğun yalnızca ebeveynleriyle uyumlu
+genotipleri denenir. Fenotipi bilinmeyen ve fenotipi bilinen torunu olmayan bireyler
+toplamda 1'e katkı yaptığı için baştan budanır. Bir noktadan sonraki alt toplam yalnızca
+henüz atanmamış çocuğu olan bireylerin genotipine bağlı olduğu için aynı sınır durumunun alt
+toplamı önbellekten gelir; bu hâlâ tam sayımdır, yalnızca aynı toplam iki kez hesaplanmaz.
+Bu sayede gezilen durum sayısı pratikte çok küçüktür (40 bireylik dört kuşaklı bir ailede
+birkaç bin). Yine de üst sınır `MAX_STATES` (200.000) aşılırsa model için
+`status: "too_complex"` döner; sistem asla askıda kalmaz. Kısıt yayılımı aileleri tek tek
+denetlediği için nadiren her aile tutarlı olup bütün tutarsız kalabilir; sayım bunu
+olabilirlik 0 olarak yakalar ve model `no_joint_assignment` gerekçesiyle elenir.
 
 **Aşama 3 — Sonsal ve risk (`core/risk.py`).**
 - Model sonsalı: `P(model | F) ∝ P(F | model) · P(model)`, önsel tüm modeller için eşittir.
@@ -210,13 +216,19 @@ Tüm uçlar JSON alır ve döndürür. Hata gövdesi her zaman aynı biçimdedir
 | `PUT` | `/api/pedigrees/{slug}` | Soyağacını günceller | `200` | `404`, `422` |
 | `DELETE` | `/api/pedigrees/{slug}` | Soyağacını siler | `204` | `404` |
 
-**`POST /api/analyze` örnek yanıtı** (iki etkilenmemiş ebeveyn, bir etkilenmiş kız):
+İstek/yanıt modelleri `src/backend/app/api/schemas.py`'de sabittir. Her uç için gerçek motor
+çıktısından üretilmiş örnekler `tests/fixtures/` altındadır (frontend bunları sahte veri
+olarak kullanır; dosyaların güncelliğini `tests/unit/test_fixtures.py` denetler).
+
+**`POST /api/analyze`** — gövde doğrudan soyağacıdır (`{"individuals": [...], "params": {...}}`).
+Örnek yanıt (iki etkilenmemiş ebeveyn, bir etkilenmiş kız; kısaltılmış):
 
 ```json
 {
   "modes": [
     {
       "mode": "AD",
+      "name": "Otozomal dominant",
       "status": "inconsistent",
       "posterior": 0.0,
       "violations": [
@@ -228,14 +240,35 @@ Tüm uçlar JSON alır ve döndürür. Hata gövdesi her zaman aynı biçimdedir
         }
       ]
     },
-    { "mode": "AR",  "status": "consistent",   "posterior": 0.9612, "violations": [] },
-    { "mode": "XLR", "status": "inconsistent", "posterior": 0.0, "violations": ["..."] }
+    { "mode": "AR", "name": "Otozomal resesif", "status": "consistent", "posterior": 1.0, "violations": [] },
+    { "mode": "XLR", "name": "X'e bağlı resesif", "status": "inconsistent", "posterior": 0.0, "violations": ["..."] }
   ],
   "best_mode": "AR",
   "params": { "allele_freq": 0.01, "penetrance": 1.0 },
   "elapsed_ms": 4
 }
 ```
+
+Bu ailede etkilenmiş kız diğer beş modeli de elediği için AR'nin sonsalı 1'dir. Birden çok
+model tutarlıysa sonsallar onların arasında bölünür (ör. hipofosfatemik raşitizm örneğinde
+XLD ≈ 0.80, AD ≈ 0.20). `posterior`, `too_complex` modelde `null`'dır.
+`violations[].individual` çelişki tek bir bireye bağlanamadığında `null` olabilir.
+
+**`POST /api/risk`** — gövde `{"pedigree": {...}, "target": {...}}`. Hedef iki türlüdür:
+`{"type": "individual", "key": "III-2"}` ya da `{"type": "child", "father": "I-1", "mother": "I-2"}`.
+Yanıt her model için `status`, `posterior` ve yalnızca tutarlı modellerde dolu `estimates`
+taşır; `estimates` birey hedefinde `individual`, çocuk hedefinde `son` ve `daughter`
+alanlarını doldurur. Her tahmin `affected`, `carrier` ve `genotypes[]`
+(`genotype`, `display`, `probability`) içerir. `average`, tutarlı modellerin sonsalla
+ağırlıklı ortalamasıdır (genotip listesi boş). Bilinmeyen birey `404`, rolüne uymayan
+ebeveyn (ör. kadın birey baba olarak) `422` döner.
+
+**`GET /api/samples`** — `{"samples": [{"id", "title", "condition", "description",
+"expected_mode", "individual_count"}]}`. **`GET /api/samples/{sample_id}`** buna ek olarak
+`pedigree` ve risk panelinde önerilecek `risk_parents` çiftini döner.
+
+**Yapısal hata (`422`) örneği:** `{"error": {"code": "invalid_pedigree", "message": "...",
+"details": {"issues": [{"code": "cycle", "message": "...", "individuals": ["I-1", "II-1"]}]}}}`.
 
 `status` değerleri: `consistent`, `inconsistent`, `too_complex`. Bir modelin imkânsız
 olması bir **sonuçtur**, bu yüzden `200` içinde döner (bkz. ADR-05).
