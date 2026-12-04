@@ -25,3 +25,42 @@ def person(
 
 def pedigree(*individuals: Individual, params: AnalysisParams | None = None) -> Pedigree:
     return Pedigree(individuals=list(individuals), params=params or AnalysisParams())
+
+
+def large_family() -> Pedigree:
+    """Dört kuşaklı, 40 bireylik bir aile (performans ve sınır testleri için).
+
+    Herkesin fenotipi bilinir, iki kuzen etkilenmiştir; dışarıdan evlenen eşler kurucudur.
+    Böyle bir ailede sayım alanı kısıt yayılımı olmadan 3⁴⁰ atama olurdu.
+    """
+    people = [person("I-1", "M", "unaffected"), person("I-2", "F", "unaffected")]
+    affected = {"III-1", "IV-5"}
+
+    def couple(blood: str, sex: str, spouse_key: str) -> tuple[str, str]:
+        spouse_sex = "F" if sex == "M" else "M"
+        people.append(person(spouse_key, spouse_sex, "unaffected"))
+        return (blood, spouse_key) if sex == "M" else (spouse_key, blood)
+
+    def children(parents: tuple[str, str], prefix: str, start: int, count: int) -> list[str]:
+        father, mother = parents
+        keys = []
+        for n in range(start, start + count):
+            key = f"{prefix}-{n}"
+            sex = "M" if n % 2 else "F"
+            phenotype = "affected" if key in affected else "unaffected"
+            people.append(person(key, sex, phenotype, father=father, mother=mother))
+            keys.append(key)
+        return keys
+
+    second = children(("I-1", "I-2"), "II", 1, 4)
+    third: list[str] = []
+    for i, key in enumerate(second):
+        sex = "M" if (i + 1) % 2 else "F"
+        third += children(couple(key, sex, f"E2-{i + 1}"), "III", 3 * i + 1, 3)
+    fourth_start = 1
+    for i, key in enumerate(third[1:12:3]):
+        sex = next(p.sex.value for p in people if p.key == key)
+        count = 4 if i < 2 else 3
+        children(couple(key, sex, f"E3-{i + 1}"), "IV", fourth_start, count)
+        fourth_start += count
+    return pedigree(*people)
