@@ -1,0 +1,86 @@
+{
+  "pedigree": {
+    "individuals": [
+      {
+        "key": "I-1",
+        "label": null,
+        "sex": "M",
+        "phenotype": "unaffected",
+        "father": null,
+        "mother": null
+      },
+      {
+        "key": "I-2",
+        "label": null,
+        "sex": "F",
+        "phenotype": "unaffected",
+        "father": null,
+        "mother": null
+      },
+      {
+        "key": "II-1",
+        "label": null,
+        "sex": "M",
+        "phenotype": "affected",
+        "father": "I-1",
+        "mother": "I-2"
+      },
+      {
+        "key": "II-2",
+        "label": null,
+        "sex": "F",
+        "phenotype": "unaffected",
+        "father": "I-1",
+        "mother": "I-2"
+      },
+      {
+        "key": "II-3",
+        "label": null,
+        "sex": "M",
+        "phenotype": "unaffected",
+        "father": "I-1",
+        "mother": "I-2"
+      },
+      {
+        "key": "II-4",
+        "label": null,
+        "sex": "M",
+        "phenotype": "unaffected",
+        "father": null,
+        "mother": null
+      },
+      {
+        "key": "III-1",
+        "label": null,
+        "sex": "M",
+        "phenotype": "affected",
+        "father": "II-4",
+        "mother": "II-2"
+      },
+      {
+        "key": "III-2",
+        "label": null,
+        "sex": "F",
+        "phenotype": "unaffected",
+        "father": "II-4",
+        "mother": "II-2"
+      },
+      {
+        "key": "III-3",
+        "label": null,
+        "sex": "M",
+        "phenotype": "unaffected",
+        "father": "II-4",
+        "mother": "II-2"
+      }
+    ],
+    "params": {
+      "allele_freq": 0.01,
+      "penetrance": 1.0
+    }
+  },
+  "target": {
+    "type": "individual",
+    "key": "III-2"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "samples": [
+    {
+      "id": "ar-kistik-fibrozis",
+      "title": "Kistik fibrozis",
+      "condition": "Kistik fibrozis",
+      "description": "Sağlıklı iki ebeveynin bir kızı hasta. Hastalık bir kuşak atlamış gibi görünür: ebeveynler taşıyıcıdır. Etkilenmiş kız, dominant ve X'e bağlı modelleri eler.",
+      "expected_mode": "AR",
+      "individual_count": 5
+    },
+    {
+      "id": "ad-huntington",
+      "title": "Huntington hastalığı",
+      "condition": "Huntington hastalığı",
+      "description": "Hastalık her kuşakta görülür, iki cinsiyette de çıkar ve babadan oğula geçer. Etkilenmiş babanın sağlıklı kızı XLD'yi, etkilenmiş kızlar YL'yi eler.",
+      "expected_mode": "AD",
+      "individual_count": 9
+    },
+    {
+      "id": "xlr-hemofili",
+      "title": "Hemofili A",
+      "condition": "Hemofili A",
+      "description": "Yalnızca erkekler etkilenmiş; hastalık sağlıklı taşıyıcı kadınlar üzerinden aktarılıyor. II-2 etkilenmiş bir oğul doğurduğu için kesin taşıyıcıdır.",
+      "expected_mode": "XLR",
+      "individual_count": 9
+    },
+    {
+      "id": "xld-hipofosfatemik-rasitizm",
+      "title": "Hipofosfatemik raşitizm",
+      "condition": "X'e bağlı hipofosfatemik raşitizm",
+      "description": "Etkilenmiş baba hastalığı bütün kızlarına verir, oğullarına hiç vermez; etkilenmiş anne ise çocuklarının yarısına verir.",
+      "expected_mode": "XLD",
+      "individual_count": 9
+    },
+    {
+      "id": "yl-kulak-killilik",
+      "title": "Kulak kepçesi kıllılığı",
+      "condition": "Kulak kepçesi kıllılığı (hipertrikoz)",
+      "description": "Ders kitaplarının klasik Y'ye bağlı örneği: özellik yalnızca babadan oğula geçer, hiçbir kadında görülmez ve etkilenmiş babanın bütün oğulları etkilenir.",
+      "expected_mode": "YL",
+      "individual_count": 10
+    },
+    {
+      "id": "mt-leber",
+      "title": "Leber kalıtsal optik nöropatisi",
+      "condition": "Leber kalıtsal optik nöropatisi (LHON)",
+      "description": "Etkilenmiş annenin bütün çocukları etkilenir; etkilenmiş babanın çocuklarının hiçbiri etkilenmez. Mitokondri yalnızca anneden aktarılır.",
+      "expected_mode": "MT",
+      "individual_count": 10
+    }
+  ]
+}

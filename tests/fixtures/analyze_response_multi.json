@@ -1,0 +1,113 @@
+{
+  "modes": [
+    {
+      "mode": "AD",
+      "name": "Otozomal dominant",
+      "status": "consistent",
+      "posterior": 0.19680319720844633,
+      "violations": []
+    },
+    {
+      "mode": "AR",
+      "name": "Otozomal resesif",
+      "status": "consistent",
+      "posterior": 4.056547460286909e-07,
+      "violations": []
+    },
+    {
+      "mode": "XLD",
+      "name": "X'e bağlı dominant",
+      "status": "consistent",
+      "posterior": 0.8031963971368077,
+      "violations": []
+    },
+    {
+      "mode": "XLR",
+      "name": "X'e bağlı resesif",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "violations": [
+        {
+          "individual": "III-3",
+          "related": [
+            "II-4"
+          ],
+          "rule": "affected_daughter_needs_affected_father",
+          "message": "III-3 etkilenmiş bir kız, ancak babası II-4 etkilenmemiş. Etkilenmiş kızın iki Xᴰ'si olmalı; birini babasından alır ve tek X'i Xᴰ olan baba da etkilenmiş olurdu."
+        }
+      ]
+    },
+    {
+      "mode": "YL",
+      "name": "Y'ye bağlı",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "violations": [
+        {
+          "individual": "II-1",
+          "related": [],
+          "rule": "female_cannot_be_affected",
+          "message": "II-1 kadın ve etkilenmiş. Kadında Y kromozomu bulunmadığı için Y'ye bağlı bir özellik kadında görülemez."
+        },
+        {
+          "individual": "II-3",
+          "related": [],
+          "rule": "female_cannot_be_affected",
+          "message": "II-3 kadın ve etkilenmiş. Kadında Y kromozomu bulunmadığı için Y'ye bağlı bir özellik kadında görülemez."
+        },
+        {
+          "individual": "III-3",
+          "related": [],
+          "rule": "female_cannot_be_affected",
+          "message": "III-3 kadın ve etkilenmiş. Kadında Y kromozomu bulunmadığı için Y'ye bağlı bir özellik kadında görülemez."
+        },
+        {
+          "individual": "II-2",
+          "related": [
+            "I-1"
+          ],
+          "rule": "affected_father_needs_affected_sons",
+          "message": "II-2 etkilenmemiş bir erkek, ancak babası I-1 etkilenmiş. Baba Y kromozomunu bütün oğullarına verir."
+        }
+      ]
+    },
+    {
+      "mode": "MT",
+      "name": "Mitokondriyal",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "violations": [
+        {
+          "individual": "II-1",
+          "related": [
+            "I-2"
+          ],
+          "rule": "affected_child_needs_affected_mother",
+          "message": "II-1 etkilenmiş, ancak annesi I-2 etkilenmemiş. Mitokondri yalnızca anneden çocuğa geçer."
+        },
+        {
+          "individual": "II-3",
+          "related": [
+            "I-2"
+          ],
+          "rule": "affected_child_needs_affected_mother",
+          "message": "II-3 etkilenmiş, ancak annesi I-2 etkilenmemiş. Mitokondri yalnızca anneden çocuğa geçer."
+        },
+        {
+          "individual": "III-2",
+          "related": [
+            "II-1"
+          ],
+          "rule": "affected_mother_needs_affected_children",
+          "message": "III-2 etkilenmemiş, ancak annesi II-1 etkilenmiş. Anne mitokondrisini bütün çocuklarına verir."
+        }
+      ]
+    }
+  ],
+  "best_mode": "XLD",
+  "params": {
+    "allele_freq": 0.01,
+    "penetrance": 1.0
+  },
+  "elapsed_ms": 4
+}
