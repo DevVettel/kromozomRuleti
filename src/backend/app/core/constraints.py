@@ -35,7 +35,8 @@ class Violation(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    individual: str
+    # Gerekçenin merkezindeki birey; çelişki tek bir bireye bağlanamıyorsa None.
+    individual: str | None
     related: list[str]
     rule: str
     message: str
