@@ -20,3 +20,75 @@ body {
   border-left: 4px solid #bf8700;
   background: #fff8c5;
 }
+
+/* Soyağacı çizimi (#14) */
+.pedigree-canvas {
+  overflow-x: auto;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #f6f8fa;
+}
+
+.pedigree-chart {
+  display: block;
+}
+
+.pedigree-lines line {
+  stroke: #1f2328;
+  stroke-width: 1.5;
+}
+
+.symbol {
+  stroke: #1f2328;
+  stroke-width: 2;
+}
+
+.symbol--affected {
+  fill: #1f2328;
+}
+
+.symbol--unaffected,
+.symbol--unknown {
+  fill: #ffffff;
+}
+
+.symbol__unknown {
+  font-size: 18px;
+  font-weight: 600;
+  fill: #57606a;
+  pointer-events: none;
+}
+
+.generation-label {
+  font-weight: 700;
+  fill: #57606a;
+}
+
+.node-label {
+  font-size: 12px;
+  fill: #1f2328;
+}
+
+.pedigree-node {
+  cursor: pointer;
+}
+
+.pedigree-node:focus {
+  outline: none;
+}
+
+.pedigree-node:focus-visible .symbol,
+.pedigree-node--selected .symbol {
+  stroke: #0969da;
+  stroke-width: 4;
+}
+
+.pedigree-empty,
+.pedigree-error {
+  padding: 1rem;
+  margin: 0;
+}
+
+.pedigree-error {
+  color: #cf222e;
+}
