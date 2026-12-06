@@ -1,0 +1,178 @@
+import { useMemo, useState } from "react";
+import { layoutPedigree } from "../layout/layout";
+import {
+  MAX_INDIVIDUALS,
+  MAX_LABEL_LENGTH,
+  addChild,
+  addFounder,
+  addSpouse,
+  removeIndividual,
+  updateIndividual,
+  type EditResult,
+} from "../pedigree/editor";
+import { EMPTY_PEDIGREE, type Pedigree, type Phenotype, type Sex } from "../pedigree/types";
+import { PedigreeChart } from "./PedigreeChart";
+
+const SEX_OPTIONS: readonly { value: Sex; label: string }[] = [
+  { value: "M", label: "Erkek" },
+  { value: "F", label: "Kadın" },
+  { value: "U", label: "Bilinmiyor" },
+];
+
+const PHENOTYPE_OPTIONS: readonly { value: Phenotype; label: string }[] = [
+  { value: "affected", label: "Etkilenmiş" },
+  { value: "unaffected", label: "Etkilenmemiş" },
+  { value: "unknown", label: "Bilinmiyor" },
+];
+
+function isSex(value: string): value is Sex {
+  return SEX_OPTIONS.some((o) => o.value === value);
+}
+
+function isPhenotype(value: string): value is Phenotype {
+  return PHENOTYPE_OPTIONS.some((o) => o.value === value);
+}
+
+function positionLabelOf(pedigree: Pedigree, id: string): string {
+  try {
+    return layoutPedigree(pedigree).nodes.get(id)?.positionLabel ?? id;
+  } catch {
+    return id;
+  }
+}
+
+export function PedigreeEditor() {
+  const [pedigree, setPedigree] = useState<Pedigree>(EMPTY_PEDIGREE);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const selected = pedigree.individuals.find((i) => i.id === selectedId) ?? null;
+  const selectedPosition = useMemo(
+    () => (selectedId ? positionLabelOf(pedigree, selectedId) : ""),
+    [pedigree, selectedId],
+  );
+
+  /** Bir düzenleme sonucunu uygular; yeni birey oluştuysa onu seçer. */
+  const apply = (result: EditResult, selectCreated = false) => {
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setError(null);
+    setPedigree(result.pedigree);
+    if (selectCreated && result.createdId) setSelectedId(result.createdId);
+  };
+
+  return (
+    <section className="editor" aria-labelledby="editor-title">
+      <h2 id="editor-title">Soyağacı</h2>
+
+      <div className="editor-toolbar" role="toolbar" aria-label="Kurucu birey ekle">
+        <span>Kurucu ekle:</span>
+        <button type="button" onClick={() => apply(addFounder(pedigree, "M"), true)}>
+          Erkek
+        </button>
+        <button type="button" onClick={() => apply(addFounder(pedigree, "F"), true)}>
+          Kadın
+        </button>
+        <button type="button" onClick={() => apply(addFounder(pedigree, "U"), true)}>
+          Cinsiyeti bilinmiyor
+        </button>
+        <span className="editor-count">
+          {pedigree.individuals.length}/{MAX_INDIVIDUALS} birey
+        </span>
+      </div>
+
+      {error && (
+        <p className="editor-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="editor-body">
+        <div className="pedigree-canvas">
+          <PedigreeChart pedigree={pedigree} selectedId={selectedId} onSelect={setSelectedId} />
+        </div>
+
+        {selected && (
+          <aside className="editor-panel" aria-label="Seçili birey">
+            <h3>{selected.label.trim() || selectedPosition}</h3>
+
+            <label>
+              Etiket
+              <input
+                type="text"
+                value={selected.label}
+                maxLength={MAX_LABEL_LENGTH}
+                placeholder={selectedPosition}
+                onChange={(e) => apply(updateIndividual(pedigree, selected.id, { label: e.target.value }))}
+              />
+            </label>
+            <p className="editor-hint">Gerçek isim yazmayın; “Anne”, “II-3” gibi etiketler yeterli.</p>
+
+            <label>
+              Cinsiyet
+              <select
+                value={selected.sex}
+                onChange={(e) => {
+                  const sex = e.target.value;
+                  if (isSex(sex)) apply(updateIndividual(pedigree, selected.id, { sex }));
+                }}
+              >
+                {SEX_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              Fenotip
+              <select
+                value={selected.phenotype}
+                onChange={(e) => {
+                  const phenotype = e.target.value;
+                  if (isPhenotype(phenotype)) {
+                    apply(updateIndividual(pedigree, selected.id, { phenotype }));
+                  }
+                }}
+              >
+                {PHENOTYPE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="editor-actions">
+              <button type="button" onClick={() => apply(addSpouse(pedigree, selected.id), true)}>
+                Eş ekle
+              </button>
+              <button type="button" onClick={() => apply(addChild(pedigree, selected.id, "M"), true)}>
+                Oğul ekle
+              </button>
+              <button type="button" onClick={() => apply(addChild(pedigree, selected.id, "F"), true)}>
+                Kız ekle
+              </button>
+              <button type="button" onClick={() => apply(addChild(pedigree, selected.id, "U"), true)}>
+                Çocuk ekle (cinsiyet bilinmiyor)
+              </button>
+              <button
+                type="button"
+                className="danger"
+                onClick={() => {
+                  apply(removeIndividual(pedigree, selected.id));
+                  setSelectedId(null);
+                }}
+              >
+                Sil
+              </button>
+            </div>
+          </aside>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,3 +1,4 @@
+import { PedigreeEditor } from "./components/PedigreeEditor";
 import { EDUCATIONAL_DISCLAIMER } from "./disclaimer";
 
 export function App() {
@@ -12,6 +13,7 @@ export function App() {
       <p className="disclaimer" role="note">
         {EDUCATIONAL_DISCLAIMER}
       </p>
+      <PedigreeEditor />
     </main>
   );
 }
