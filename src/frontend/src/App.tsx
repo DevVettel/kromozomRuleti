@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnalysisPanel } from "./components/AnalysisPanel";
 import { PedigreeEditor } from "./components/PedigreeEditor";
+import { RiskPanel } from "./components/RiskPanel";
 import type { ChartHighlight } from "./components/PedigreeChart";
 import { EDUCATIONAL_DISCLAIMER } from "./disclaimer";
 import { EMPTY_PEDIGREE, type Pedigree } from "./pedigree/types";
@@ -35,6 +36,7 @@ export function App() {
         highlight={highlight ?? undefined}
       />
       <AnalysisPanel pedigree={pedigree} onHighlight={setHighlight} />
+      <RiskPanel pedigree={pedigree} selectedId={selectedId} />
     </main>
   );
 }
