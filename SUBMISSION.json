@@ -14,6 +14,6 @@
   "ai_tools_used": ["Claude Code"],
   "team_members": [
     { "name": "Ad Soyad 1", "student_id": "202XXXX", "github_username": "DevVettel", "role": "Genetik Motor, Backend & DB" },
-    { "name": "Ad Soyad 2", "student_id": "202XXXX", "github_username": "user2", "role": "Frontend, DevOps & CI/CD" }
+    { "name": "Ad Soyad 2", "student_id": "202XXXX", "github_username": "emrealmaa", "role": "Frontend, DevOps & CI/CD" }
   ]
 }
