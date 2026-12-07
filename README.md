@@ -56,6 +56,10 @@ npm ci
 npm run dev   # http://localhost:5173 — /api ve /health istekleri :8000'e proxy'lenir
 ```
 
+Backend çalışmadan arayüz geliştirmek için `src/frontend/.env.local` dosyasına
+`VITE_API_MOCK=true` yaz: frontend sabit demo yanıtları döndüren sahte istemciyi kullanır
+(gerçek hesap yapmaz). Canlıda bu değişken boş bırakılır.
+
 **Testler ve lint:**
 
 ```bash
