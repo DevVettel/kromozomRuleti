@@ -12,6 +12,8 @@ export function App() {
   const [pedigree, setPedigree] = useState<Pedigree>(EMPTY_PEDIGREE);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<ChartHighlight | null>(null);
+  // Örnek yüklenince artar: paneller yeni belgeyle sıfırdan başlar (eski seçim ve sonuçlar kalmaz).
+  const [documentId, setDocumentId] = useState(0);
 
   const changePedigree = (next: Pedigree) => {
     setPedigree(next);
@@ -22,6 +24,7 @@ export function App() {
   const loadSample = (next: Pedigree) => {
     changePedigree(next);
     setSelectedId(null);
+    setDocumentId((d) => d + 1);
   };
 
   return (
@@ -45,8 +48,8 @@ export function App() {
           onSelect={setSelectedId}
           highlight={highlight ?? undefined}
         />
-        <AnalysisPanel pedigree={pedigree} onHighlight={setHighlight} />
-        <RiskPanel pedigree={pedigree} selectedId={selectedId} />
+        <AnalysisPanel key={`analysis-${documentId}`} pedigree={pedigree} onHighlight={setHighlight} />
+        <RiskPanel key={`risk-${documentId}`} pedigree={pedigree} selectedId={selectedId} />
       </main>
     </>
   );

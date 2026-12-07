@@ -7,6 +7,7 @@ import {
   type PedigreeLayout,
 } from "../layout/layout";
 import { toRoman } from "../layout/roman";
+import { displayName } from "../pedigree/names";
 import type { Individual, Pedigree } from "../pedigree/types";
 
 /** Sembolün yarı genişliği (piksel). */
@@ -30,11 +31,6 @@ interface PedigreeChartProps {
 export interface ChartHighlight {
   readonly primary: readonly string[];
   readonly related: readonly string[];
-}
-
-/** Bireyin çizimde görünen adı: kullanıcı etiketi, yoksa kuşak/sıra etiketi (ör. "II-3"). */
-export function displayName(individual: Individual, node: LayoutNode | undefined): string {
-  return individual.label.trim() || node?.positionLabel || individual.id;
 }
 
 function PedigreeSymbol({ individual, x, y }: { individual: Individual; x: number; y: number }) {
@@ -152,7 +148,8 @@ export function PedigreeChart({ pedigree, selectedId, onSelect, highlight }: Ped
       {pedigree.individuals.map((individual) => {
         const node = layout.nodes.get(individual.id);
         if (!node) return null;
-        const name = displayName(individual, node);
+        const name = displayName(individual.label, node.positionLabel);
+        const label = individual.label.trim();
         const selected = individual.id === selectedId;
         const classes = ["pedigree-node"];
         if (selected) classes.push("pedigree-node--selected");
@@ -173,9 +170,20 @@ export function PedigreeChart({ pedigree, selectedId, onSelect, highlight }: Ped
             onKeyDown={(event) => handleKey(event, individual.id)}
           >
             <PedigreeSymbol individual={individual} x={node.x} y={node.y} />
+            {/* Konum etiketi her zaman görünür: analiz gerekçeleri bireyleri bu adla anar. */}
             <text className="node-label" x={node.x} y={node.y + HALF + 18} textAnchor="middle">
-              {name}
+              {label || node.positionLabel}
             </text>
+            {label && (
+              <text
+                className="node-position"
+                x={node.x}
+                y={node.y + HALF + 32}
+                textAnchor="middle"
+              >
+                {node.positionLabel}
+              </text>
+            )}
           </g>
         );
       })}

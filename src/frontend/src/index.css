@@ -521,3 +521,8 @@ body {
     animation: none;
   }
 }
+
+.node-position {
+  font-size: 10px;
+  fill: #57606a;
+}

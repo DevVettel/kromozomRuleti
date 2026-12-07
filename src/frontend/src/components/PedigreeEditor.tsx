@@ -11,6 +11,7 @@ import {
   type EditResult,
 } from "../pedigree/editor";
 import type { Pedigree, Phenotype, Sex } from "../pedigree/types";
+import { displayName } from "../pedigree/names";
 import { PedigreeChart, type ChartHighlight } from "./PedigreeChart";
 
 const SEX_OPTIONS: readonly { value: Sex; label: string }[] = [
@@ -114,7 +115,7 @@ export function PedigreeEditor({
 
         {selected && (
           <aside className="editor-panel" aria-label="Seçili birey">
-            <h3>{selected.label.trim() || selectedPosition}</h3>
+            <h3>{displayName(selected.label, selectedPosition)}</h3>
 
             <label>
               Etiket
@@ -126,7 +127,7 @@ export function PedigreeEditor({
                 onChange={(e) => apply(updateIndividual(pedigree, selected.id, { label: e.target.value }))}
               />
             </label>
-            <p className="editor-hint">Gerçek isim yazmayın; “Anne”, “II-3” gibi etiketler yeterli.</p>
+            <p className="editor-hint">Gerçek isim yazmayın; “Anne”, “Dede” gibi etiketler yeterli. “II-3” gibi adlar otomatik verilir.</p>
 
             <label>
               Cinsiyet

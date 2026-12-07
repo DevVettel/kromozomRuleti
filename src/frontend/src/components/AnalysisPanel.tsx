@@ -79,14 +79,16 @@ export function AnalysisPanel({ pedigree, onHighlight }: AnalysisPanelProps) {
   const [run, setRun] = useState<AnalysisRun | null>(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
-  const [activeViolation, setActiveViolation] = useState<string | null>(null);
+  const [selectedViolation, setSelectedViolation] = useState<string | null>(null);
 
   const stale = run !== null && run.pedigree !== pedigree;
+  // Soyağacı değişince vurgu temizlenir; bayat sonuçta hiçbir gerekçe basılı görünmemeli.
+  const activeViolation = stale ? null : selectedViolation;
 
   const analyze = async () => {
     setLoading(true);
     setErrors([]);
-    setActiveViolation(null);
+    setSelectedViolation(null);
     onHighlight(null);
     try {
       const { pedigree: request, keyToId } = toApiPedigree(pedigree);
@@ -103,11 +105,11 @@ export function AnalysisPanel({ pedigree, onHighlight }: AnalysisPanelProps) {
   const selectViolation = (id: string, violation: Violation) => {
     if (!run || stale) return;
     if (activeViolation === id) {
-      setActiveViolation(null);
+      setSelectedViolation(null);
       onHighlight(null);
       return;
     }
-    setActiveViolation(id);
+    setSelectedViolation(id);
     onHighlight({
       primary: keysToIds([violation.individual], run.keyToId),
       related: keysToIds(violation.related, run.keyToId),

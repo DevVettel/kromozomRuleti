@@ -5,6 +5,7 @@ import type { RiskBreakdown, RiskResponse, RiskTarget } from "../api/types";
 import { formatPercent } from "../format";
 import { PedigreeCycleError, layoutPedigree } from "../layout/layout";
 import { partnersOf } from "../pedigree/editor";
+import { displayName } from "../pedigree/names";
 import type { Individual, Pedigree } from "../pedigree/types";
 import { MODE_NAMES } from "./modeNames";
 
@@ -73,7 +74,7 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
     try {
       const layout = layoutPedigree(pedigree);
       for (const ind of pedigree.individuals) {
-        map.set(ind.id, ind.label.trim() || layout.nodes.get(ind.id)?.positionLabel || ind.id);
+        map.set(ind.id, displayName(ind.label, layout.nodes.get(ind.id)?.positionLabel ?? ind.id));
       }
     } catch {
       for (const ind of pedigree.individuals) map.set(ind.id, ind.label.trim() || ind.id);

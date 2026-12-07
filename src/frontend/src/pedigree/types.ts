@@ -21,6 +21,8 @@ export type Union = readonly [string, string];
 export interface Pedigree {
   readonly individuals: readonly Individual[];
   readonly unions: readonly Union[];
+  /** Verilmiş en büyük kimlik numarası; silinen bireyin kimliği yeni bireye tekrar verilmez. */
+  readonly lastSeq?: number;
 }
 
 export const EMPTY_PEDIGREE: Pedigree = { individuals: [], unions: [] };
