@@ -10,8 +10,8 @@ import {
   updateIndividual,
   type EditResult,
 } from "../pedigree/editor";
-import { EMPTY_PEDIGREE, type Pedigree, type Phenotype, type Sex } from "../pedigree/types";
-import { PedigreeChart } from "./PedigreeChart";
+import type { Pedigree, Phenotype, Sex } from "../pedigree/types";
+import { PedigreeChart, type ChartHighlight } from "./PedigreeChart";
 
 const SEX_OPTIONS: readonly { value: Sex; label: string }[] = [
   { value: "M", label: "Erkek" },
@@ -41,9 +41,22 @@ function positionLabelOf(pedigree: Pedigree, id: string): string {
   }
 }
 
-export function PedigreeEditor() {
-  const [pedigree, setPedigree] = useState<Pedigree>(EMPTY_PEDIGREE);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+interface PedigreeEditorProps {
+  readonly pedigree: Pedigree;
+  readonly onChange: (pedigree: Pedigree) => void;
+  readonly selectedId: string | null;
+  readonly onSelect: (id: string | null) => void;
+  readonly highlight?: ChartHighlight;
+}
+
+/** Soyağacı state'i üst bileşende tutulur; analiz ve risk panelleri aynı soyağacını okur. */
+export function PedigreeEditor({
+  pedigree,
+  onChange: setPedigree,
+  selectedId,
+  onSelect: setSelectedId,
+  highlight,
+}: PedigreeEditorProps) {
   const [error, setError] = useState<string | null>(null);
 
   const selected = pedigree.individuals.find((i) => i.id === selectedId) ?? null;
@@ -91,7 +104,12 @@ export function PedigreeEditor() {
 
       <div className="editor-body">
         <div className="pedigree-canvas">
-          <PedigreeChart pedigree={pedigree} selectedId={selectedId} onSelect={setSelectedId} />
+          <PedigreeChart
+            pedigree={pedigree}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            highlight={highlight}
+          />
         </div>
 
         {selected && (

@@ -3,7 +3,7 @@ import { addChild, addFounder, addSpouse } from "../pedigree/editor";
 import { EMPTY_PEDIGREE, type Pedigree } from "../pedigree/types";
 import { ApiError, createHttpClient, structuralMessages } from "./client";
 import { DEMO_AR_SAMPLE, DEMO_ANALYZE_RESPONSE, SAMPLES } from "./fixtures";
-import { fromApiPedigree, toApiPedigree } from "./mapping";
+import { fromApiPedigree, keysToIds, toApiPedigree } from "./mapping";
 import { createMockClient } from "./mock";
 import { DEFAULT_PARAMS, MODE_CODES } from "./types";
 
@@ -152,5 +152,12 @@ describe("mock istemci ve fixture'lar", () => {
     expect(result.kind).toBe("child");
     if (result.kind !== "child") return;
     expect(result.son.averaged.affected).toBeCloseTo(0.25, 9);
+  });
+});
+
+describe("keysToIds", () => {
+  it("ihlal anahtarlarını editör kimliklerine çevirir, bilinmeyeni atlar", () => {
+    const { keyToId } = toApiPedigree(family());
+    expect(keysToIds(["II-1", "I-1", "IX-9"], keyToId)).toEqual(["p3", "p1"]);
   });
 });

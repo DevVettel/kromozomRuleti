@@ -5,4 +5,4 @@ import { createMockClient } from "./mock";
 export const api: ApiClient =
   import.meta.env.VITE_API_MOCK === "true" ? createMockClient() : createHttpClient();
 
-export { ApiError, structuralMessages, type ApiClient } from "./client";
+export { ApiError, errorMessages, structuralMessages, type ApiClient } from "./client";

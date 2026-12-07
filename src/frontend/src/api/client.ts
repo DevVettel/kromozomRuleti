@@ -59,6 +59,12 @@ export function structuralMessages(error: ApiError): string[] {
   );
 }
 
+/** Arayüzde gösterilecek Türkçe hata satırları: ana mesaj + varsa yapısal sorunlar. */
+export function errorMessages(error: unknown): string[] {
+  if (error instanceof ApiError) return [error.message, ...structuralMessages(error)];
+  return ["Beklenmeyen bir hata oluştu."];
+}
+
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 
 export function createHttpClient(fetchFn: FetchFn = (i, init) => fetch(i, init), baseUrl = ""): ApiClient {

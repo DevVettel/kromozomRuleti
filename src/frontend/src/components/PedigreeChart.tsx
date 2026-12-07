@@ -23,6 +23,13 @@ interface PedigreeChartProps {
   readonly pedigree: Pedigree;
   readonly selectedId: string | null;
   readonly onSelect: (id: string | null) => void;
+  readonly highlight?: ChartHighlight;
+}
+
+/** Analiz panelinden gelen vurgulama: ihlalin bireyi kırmızı, ilgili bireyler turuncu. */
+export interface ChartHighlight {
+  readonly primary: readonly string[];
+  readonly related: readonly string[];
 }
 
 /** Bireyin çizimde görünen adı: kullanıcı etiketi, yoksa kuşak/sıra etiketi (ör. "II-3"). */
@@ -93,7 +100,7 @@ function Lines({ layout }: { layout: PedigreeLayout }) {
   );
 }
 
-export function PedigreeChart({ pedigree, selectedId, onSelect }: PedigreeChartProps) {
+export function PedigreeChart({ pedigree, selectedId, onSelect, highlight }: PedigreeChartProps) {
   const result = useMemo(() => {
     try {
       return { layout: layoutPedigree(pedigree), error: null };
@@ -147,10 +154,14 @@ export function PedigreeChart({ pedigree, selectedId, onSelect }: PedigreeChartP
         if (!node) return null;
         const name = displayName(individual, node);
         const selected = individual.id === selectedId;
+        const classes = ["pedigree-node"];
+        if (selected) classes.push("pedigree-node--selected");
+        if (highlight?.primary.includes(individual.id)) classes.push("pedigree-node--violation");
+        else if (highlight?.related.includes(individual.id)) classes.push("pedigree-node--related");
         return (
           <g
             key={individual.id}
-            className={`pedigree-node${selected ? " pedigree-node--selected" : ""}`}
+            className={classes.join(" ")}
             role="button"
             tabIndex={0}
             aria-pressed={selected}

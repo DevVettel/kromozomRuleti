@@ -62,3 +62,11 @@ export function fromApiPedigree(api: ApiPedigree): Pedigree {
   }));
   return { individuals, unions: [] };
 }
+
+/** API anahtarlarını (ör. ihlaldeki "II-1") editör kimliklerine çevirir; bilinmeyenler atlanır. */
+export function keysToIds(keys: readonly string[], keyToId: ReadonlyMap<string, string>): string[] {
+  return keys.flatMap((key) => {
+    const id = keyToId.get(key);
+    return id === undefined ? [] : [id];
+  });
+}
