@@ -181,7 +181,8 @@ body {
 
 .editor-error {
   padding: 0.5rem 0.75rem;
-  border-left: 4px solid #cf222e;
+  border: 1px solid #ff8182;
+  border-radius: 6px;
   background: #ffebe9;
 }
 
@@ -247,7 +248,8 @@ body {
 
 .stale-note {
   padding: 0.5rem 0.75rem;
-  border-left: 4px solid #bf8700;
+  border: 1px solid #d4a72c;
+  border-radius: 6px;
   background: #fff8c5;
 }
 
