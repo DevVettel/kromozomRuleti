@@ -201,6 +201,11 @@ Kısıtlar:
 - Bir soyağacı silinince bireyleri de silinir (`ON DELETE CASCADE`); analiz kayıtları kalır
   ama bağlantıları `NULL` olur (`ON DELETE SET NULL`).
 
+Tablolar `src/backend/app/db/tables.py`'dedir. Göç aracı (Alembic) kullanılmıyor: şema küçük
+ve korunacak canlı veri yok; tablolar açılışta `create_all` ile kurulur, veritabanı o an
+uykudaysa ilk istekte yeniden denenir. Soyağacı kaydedilmeden önce yapısal olarak doğrulanır,
+böylece bozuk bir kayıt paylaşım bağlantısını açan herkese `422` döndüremez.
+
 ## API Özeti
 
 Tüm uçlar JSON alır ve döndürür. Hata gövdesi her zaman aynı biçimdedir:
@@ -280,6 +285,15 @@ istek aynı çocukları yeniden üretir. `n` 1–10.000 aralığındadır. Yanı
 `affected_ratio`) taşır. Ebeveyn bulunamazsa `404`; rolüne uymayan ebeveyn, seçilen modelin
 soyağacıyla çelişmesi ya da hiçbir modelin tutarlı olmaması `422` döner.
 
+**`/api/pedigrees`** — `POST` ve `PUT` gövdesi `{"title": "...", "description": "...",
+"pedigree": {...}}` (`title` 1–80, `description` en çok 500 karakter). Yanıt kaydın kendisidir:
+`{"slug", "title", "description", "pedigree", "created_at", "updated_at"}`. `slug` 12
+karakterlik rastgele bir dizedir ve paylaşım bağlantısının tek anahtarıdır: bağlantıyı bilen
+herkes kaydı açabilir, güncelleyebilir ve silebilir (kullanıcı hesabı kapsam dışı). `PUT`
+bireyleri bütünüyle değiştirir. `DATABASE_URL` tanımlı değilse ya da veritabanına
+ulaşılamıyorsa bu uçlar `503 database_unavailable` döner; analiz, risk ve rulet veritabanı
+olmadan çalışmaya devam eder.
+
 **Yapısal hata (`422`) örneği:** `{"error": {"code": "invalid_pedigree", "message": "...",
 "details": {"issues": [{"code": "cycle", "message": "...", "individuals": ["I-1", "II-1"]}]}}}`.
 
@@ -297,8 +311,9 @@ olması bir **sonuçtur**, bu yüzden `200` içinde döner (bkz. ADR-05).
 | `mode_inconsistent` | `422` | Rulet için seçilen model soyağacıyla çelişiyor |
 | `no_consistent_mode` | `422` | Model seçilmedi ve soyağacını açıklayan hiçbir model yok |
 | `too_complex` | `422` | Seçilen model için ebeveyn çiftinin dağılımı `MAX_STATES` içinde hesaplanamadı |
-| `not_found` | `404` | Örnek ya da yol bulunamadı |
+| `not_found` | `404` | Örnek, kayıtlı soyağacı (`slug`) ya da yol bulunamadı |
 | `method_not_allowed` | `405` | Yol var ama metot yanlış |
+| `database_unavailable` | `503` | Veritabanı yapılandırılmamış ya da erişilemiyor (yalnızca `/api/pedigrees`) |
 | `internal_error` | `500` | Beklenmeyen hata; ayrıntı yalnızca sunucu loguna yazılır |
 
 Analiz ve risk uçları önce yapısal doğrulamayı yapar; yapısal hata varsa risk hedefine

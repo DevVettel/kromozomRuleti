@@ -18,6 +18,7 @@ from app.core.modes import Mode
 from app.core.risk import Analysis, Estimates, ModeAnalysis, ModeRisk, RiskReport
 from app.core.roulette import MAX_CHILDREN, RouletteResult
 from app.core.samples import Sample
+from app.db.repository import StoredPedigree
 
 # --- Ortak hata biçimi --------------------------------------------------------------------
 
@@ -185,3 +186,21 @@ class RouletteResponse(RouletteResult):
             params=params,
             elapsed_ms=elapsed_ms,
         )
+
+
+# --- /api/pedigrees -------------------------------------------------------------------------
+
+
+class SavePedigreeRequest(BaseModel):
+    """POST ve PUT gövdesi. Kişisel veri saklanmaz: başlık ve açıklama serbest metindir,
+    bireyler yalnızca etiket taşır (CLAUDE.md §7)."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=80)
+    description: str = Field(default="", max_length=500)
+    pedigree: Pedigree
+
+
+# Yanıt, kaydın kendisidir: slug, başlık, açıklama, soyağacı ve zaman damgaları.
+PedigreeResponse = StoredPedigree

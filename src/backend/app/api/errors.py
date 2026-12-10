@@ -4,17 +4,21 @@ Router'lar HTTP ayrıntısı bilmez; `core`'un istisnalarını ya da `ApiError`'
 burada kayıtlı işleyiciler bunları doğru durum koduna çevirir (ADR-05).
 """
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.schemas import ErrorBody, ErrorResponse
 from app.core.risk import RiskTargetError
 from app.core.roulette import RouletteError
 from app.core.validate import StructuralError
+
+logger = logging.getLogger("kromozom_ruleti")
 
 # Hedef birey yoksa kaynak bulunamamıştır; rolüne uymayan birey ise girdi hatasıdır.
 _RISK_TARGET_STATUS = {"unknown_individual": 404, "wrong_parent_sex": 422}
@@ -71,6 +75,20 @@ async def _roulette_error(_: Request, exc: Exception) -> JSONResponse:
     return error_response(422, ErrorBody(code=exc.code, message=exc.message))
 
 
+async def _database_unavailable(_: Request, exc: Exception) -> JSONResponse:
+    # OperationalError: bağlantı kurulamadı, koptu ya da zaman aşımı. Diğer veritabanı
+    # hataları (kısıt ihlali vb.) bir koddaki hatadır ve genel 500 işleyicisine düşer.
+    assert isinstance(exc, OperationalError)
+    logger.warning("Veritabanına ulaşılamadı: %s", exc.orig)
+    return error_response(
+        503,
+        ErrorBody(
+            code="database_unavailable",
+            message="Veritabanına şu an ulaşılamıyor; biraz sonra tekrar deneyin.",
+        ),
+    )
+
+
 async def _request_validation_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, RequestValidationError)
     return error_response(
@@ -99,5 +117,6 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(StructuralError, _structural_error)
     app.add_exception_handler(RiskTargetError, _risk_target_error)
     app.add_exception_handler(RouletteError, _roulette_error)
+    app.add_exception_handler(OperationalError, _database_unavailable)
     app.add_exception_handler(RequestValidationError, _request_validation_error)
     app.add_exception_handler(StarletteHTTPException, _http_error)
