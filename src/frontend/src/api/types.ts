@@ -116,10 +116,11 @@ export interface Sample extends SampleSummary {
 // ---- GET /health ----
 
 export interface HealthResponse {
-  readonly status: "ok";
+  // "degraded" yalnızca 503 gövdesinde gelir: veritabanına ulaşılamıyor.
+  readonly status: "ok" | "degraded";
   readonly version: string;
   readonly environment: string;
-  readonly database: string;
+  readonly database: "ok" | "unavailable" | "not_configured";
 }
 
 // ---- Ortak hata gövdesi ----
