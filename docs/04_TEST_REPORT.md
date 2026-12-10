@@ -43,6 +43,19 @@ milisaniyeler içinde test edilebilir.
 - Kaydet → getir → güncelle → sil → `404` döngüsü.
 - `/health` → `200`; veritabanı erişilemezken → `503`.
 
+**Uçtan uca ve performans (Faz 3):**
+- `tests/integration/test_end_to_end.py` her ders kitabı örneğini frontend'in izleyeceği yoldan
+  geçirir: `GET /api/samples/{id}` → `POST /api/analyze` → önerilen çift için `POST /api/risk`.
+  Beklenen en olası model, elenen modeller ve sonraki çocuğun riski HTTP yanıtından denetlenir;
+  sonsal ve genotip toplamlarının 1 olduğu değişmezi her bireyde yeniden doğrulanır.
+- Her yapısal sorun türü (yinelenen anahtar, bilinmeyen ebeveyn, tek ebeveyn, kendi ebeveyni,
+  cinsiyet-rol uyumsuzluğu, döngü) ayrı ayrı `422 invalid_pedigree` ve doğru `issues[].code` ile döner.
+- Altı modelin hiçbirinin tutmadığı bir soyağacı bile `200` döner, `best_mode: null` olur.
+- `tests/integration/test_performance.py`: 40 bireylik dört kuşaklı ailenin analizi ve iki
+  farklı çift için çocuk riski HTTP üzerinden **2 sn** bütçesinin altında kalmalı. Geliştirme
+  makinesinde (Apple Silicon) ölçülen: analiz ≈ 0.01 sn, çocuk riski ≈ 0.08–0.11 sn.
+  41. birey eklenince istek motor çalışmadan `422 too_many_individuals` ile reddedilir.
+
 ## Çalıştırma Komutları
 
 ```bash
