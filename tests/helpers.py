@@ -7,7 +7,23 @@ pedigree(
 )
 """
 
+import json
+from pathlib import Path
+from typing import Any
+
 from app.core.models import AnalysisParams, Individual, Pedigree, Phenotype, Sex
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def fixture(name: str) -> Any:
+    """`tests/fixtures/` altındaki örnek istek/yanıtlardan birini okur."""
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def without_elapsed(body: dict[str, Any]) -> dict[str, Any]:
+    """Süre makineye göre değişir; örnek yanıtlarla karşılaştırırken dışarıda bırakılır."""
+    return {k: v for k, v in body.items() if k != "elapsed_ms"}
 
 
 def person(

@@ -208,7 +208,7 @@ Tüm uçlar JSON alır ve döndürür. Hata gövdesi her zaman aynı biçimdedir
 | `GET` | `/health` | Uygulama ve veritabanı durumu, sürüm | `200` | `503` (DB erişilemez) |
 | `GET` | `/api/samples` | Ders kitabı örnek soyağaçlarının listesi | `200` | — |
 | `GET` | `/api/samples/{sample_id}` | Bir örnek soyağacı | `200` | `404` |
-| `POST` | `/api/analyze` | Soyağacını 6 modele göre analiz eder (durumsuz, kaydetmeden) | `200` | `422` yapısal hata |
+| `POST` | `/api/analyze` | Soyağacını 6 modele göre analiz eder (durumsuz, kaydetmeden) | `200` | `422` (yapısal hata, geçersiz gövde) |
 | `POST` | `/api/risk` | Birey veya varsayımsal çocuk riski | `200` | `422`, `404` (birey yok) |
 | `POST` | `/api/roulette` | Seçilen iki ebeveynden `n` (1–10.000) çocuk simüle eder, `seed` ile tekrarlanabilir | `200` | `422`, `404` |
 | `POST` | `/api/pedigrees` | Soyağacını kaydeder, paylaşım `slug`'ı döner | `201` | `422` |
@@ -272,6 +272,21 @@ ebeveyn (ör. kadın birey baba olarak) `422` döner.
 
 `status` değerleri: `consistent`, `inconsistent`, `too_complex`. Bir modelin imkânsız
 olması bir **sonuçtur**, bu yüzden `200` içinde döner (bkz. ADR-05).
+
+**Hata kodları** (`error.code`):
+
+| Kod | Durum | Ne zaman |
+| :--- | :--- | :--- |
+| `invalid_pedigree` | `422` | Soyağacı yapısal olarak geçersiz; `details.issues[]` her sorunu bireyleriyle listeler |
+| `validation_error` | `422` | Gövde şemaya uymuyor (eksik alan, yanlış tip, aralık dışı parametre); `details.errors[]` alanın yolunu (`loc`) verir |
+| `unknown_individual` | `404` | Risk hedefindeki birey soyağacında yok |
+| `wrong_parent_sex` | `422` | Çocuk riski için seçilen baba erkek ya da anne kadın değil |
+| `not_found` | `404` | Örnek ya da yol bulunamadı |
+| `method_not_allowed` | `405` | Yol var ama metot yanlış |
+| `internal_error` | `500` | Beklenmeyen hata; ayrıntı yalnızca sunucu loguna yazılır |
+
+Analiz ve risk uçları önce yapısal doğrulamayı yapar; yapısal hata varsa risk hedefine
+hiç bakılmaz. Yanıttaki `elapsed_ms`, doğrulama dahil motorun harcadığı süredir.
 
 **Yapısal doğrulama (`422` sebepleri):** kendi kendisinin atası (döngü), erkek birey
 `mother` olarak ya da kadın birey `father` olarak atanmış, var olmayan ebeveyn anahtarı,
