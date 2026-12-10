@@ -1,6 +1,7 @@
 """Uygulama fabrikası: router'ları, loglamayı ve ortak hata biçimini bağlar."""
 
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -8,6 +9,7 @@ from fastapi.responses import JSONResponse
 from app import __version__
 from app.api import health
 from app.config import get_settings
+from app.frontend import mount_frontend
 
 logger = logging.getLogger("kromozom_ruleti")
 
@@ -36,6 +38,9 @@ def create_app() -> FastAPI:
                 }
             },
         )
+
+    # Catch-all yol içerdiği için en sonda bağlanır (ADR-03).
+    mount_frontend(app, Path(settings.frontend_dist_dir))
 
     return app
 

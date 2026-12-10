@@ -88,3 +88,6 @@ jobs:
             sleep 1
           done
           echo "/health 20 saniyede yanıt vermedi"; docker logs app; exit 1
+
+      - name: Kök adres React sayfasını sunuyor mu?
+        run: curl -fsS http://localhost:8000/ | grep -q '<div id="root">'

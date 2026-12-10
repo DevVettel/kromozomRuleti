@@ -17,7 +17,8 @@ etkilenme ve taşıyıcılık olasılığını hesaplar. "Ruleti çevir" ise bu 
 çocuklar simüle eder; %25'in bir ailede gerçekte nasıl göründüğünü gösterir.
 
 Ayrıntılar: [PRD](docs/01_PRD.md) · [Mimari](docs/02_ARCHITECTURE.md) ·
-[YZ İş Akışı](docs/03_AI_WORKFLOW.md) · [Test Raporu](docs/04_TEST_REPORT.md)
+[YZ İş Akışı](docs/03_AI_WORKFLOW.md) · [Test Raporu](docs/04_TEST_REPORT.md) ·
+[Yol Haritası](docs/ROADMAP.md)
 
 ## Canlı Erişim
 
@@ -48,11 +49,24 @@ cp .env.example .env
 uvicorn app.main:app --reload --app-dir src/backend
 ```
 
+**Frontend (ayrı terminalde):**
+
+```bash
+cd src/frontend
+npm ci
+npm run dev   # http://localhost:5173 — /api ve /health istekleri :8000'e proxy'lenir
+```
+
+Backend çalışmadan arayüz geliştirmek için `src/frontend/.env.local` dosyasına
+`VITE_API_MOCK=true` yaz: frontend sabit demo yanıtları döndüren sahte istemciyi kullanır
+(gerçek hesap yapmaz). Canlıda bu değişken boş bırakılır.
+
 **Testler ve lint:**
 
 ```bash
 pytest
 ruff check . && ruff format --check .
+cd src/frontend && npm run lint && npm run typecheck && npm test
 ```
 
 ## Ekip
