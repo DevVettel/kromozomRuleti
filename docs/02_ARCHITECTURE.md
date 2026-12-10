@@ -271,6 +271,15 @@ alanlarını doldurur. Her tahmin `affected`, `carrier` ve `genotypes[]`
 ağırlıklı ortalamasıdır (genotip listesi boş). Bilinmeyen birey `404`, rolüne uymayan
 ebeveyn (ör. kadın birey baba olarak) `422` döner.
 
+**`GET /health`** — `{"status", "version", "environment", "database"}`. `database`:
+`ok`, `not_configured` (`DATABASE_URL` yok; uygulama yine sağlıklıdır, `200`) ya da
+`unavailable` (`SELECT 1` başarısız; `status: "degraded"` ile `503`).
+
+**Gözlemlenebilirlik.** Her başarılı `POST /api/analyze`, yanıt gönderildikten sonra
+`analysis_runs`'a birey sayısı, süre (`elapsed_ms` ile aynı) ve sonuç özetiyle
+(`{"best_mode", "modes": {"AR": {"status", "posterior"}, ...}}`) yazılır; soyağacının kendisi
+saklanmaz. Kayıt yazılamazsa yalnızca uyarı loglanır, analiz yanıtı etkilenmez.
+
 **`GET /api/samples`** — `{"samples": [{"id", "title", "condition", "description",
 "expected_mode", "individual_count"}]}`. **`GET /api/samples/{sample_id}`** buna ek olarak
 `pedigree` ve risk panelinde önerilecek `risk_parents` çiftini döner.

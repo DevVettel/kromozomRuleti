@@ -9,13 +9,14 @@ import secrets
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.models import AnalysisParams, Individual, Pedigree, Phenotype, Sex
-from app.db.tables import IndividualRow, PedigreeRow, utcnow
+from app.db.tables import AnalysisRunRow, IndividualRow, PedigreeRow, utcnow
 
 # 9 rastgele bayt → 12 karakterlik URL-güvenli slug (72 bit; tahmin edilemez).
 _SLUG_BYTES = 9
@@ -166,3 +167,12 @@ def _stored(row: PedigreeRow, individuals: list[Individual]) -> StoredPedigree:
 def _aware(moment: datetime) -> datetime:
     # Postgres saat dilimini korur; SQLite (testler) düşürür. Yanıt hep UTC olsun.
     return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
+
+
+def record_analysis_run(
+    session: Session, individual_count: int, duration_ms: int, summary: dict[str, Any]
+) -> None:
+    """Gözlemlenebilirlik: analizin boyutu, süresi ve sonuç özeti (soyağacının kendisi değil)."""
+    session.add(
+        AnalysisRunRow(individual_count=individual_count, duration_ms=duration_ms, summary=summary)
+    )

@@ -87,9 +87,9 @@ vurgulanan birey → AR en olası → sonraki çocuk riski %25. Demo videosunun
 
 | Kim | Görev |
 | :-: | :--- |
-| A | Veritabanı katmanı: SQLAlchemy tabloları, `pedigrees` CRUD + paylaşım `slug`'ı, entegrasyon testleri (Postgres CI servisi) |
-| A | `/health` veritabanı kontrolü (erişilemezse `503`), `analysis_runs` ile süre/boyut loglama |
-| A | Rulet: `core/roulette.py` (seed'li, aile düzeyinde örnekleme) + `POST /api/roulette` |
+| A | ✅ Veritabanı katmanı: SQLAlchemy tabloları, `pedigrees` CRUD + paylaşım `slug`'ı, entegrasyon testleri (Postgres CI servisi) |
+| A | ✅ `/health` veritabanı kontrolü (erişilemezse `503`), `analysis_runs` ile süre/boyut loglama |
+| A | ✅ Rulet: `core/roulette.py` (seed'li, aile düzeyinde örnekleme) + `POST /api/roulette` |
 | B | Kaydet, kayıtlı soyağacını aç, paylaşım bağlantısını kopyala |
 | B | "Ruleti çevir" ekranı: tek çocuk animasyonu + 100 çocuk yakınsama grafiği |
 | B | *(P2, zaman kalırsa)* Alel frekansı/penetrans ayarı, SVG/PNG dışa aktarma |

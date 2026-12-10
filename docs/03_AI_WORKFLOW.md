@@ -68,3 +68,19 @@ davranış değişmez. Mimari kararlar `docs/02_ARCHITECTURE.md` içindeki ADR'l
   `tests/unit/test_fixtures.py` örnek dosyaların motorla aynı kalmasını artık otomatik denetliyor.
 - **Ders:** Dokümandaki sayısal örnekler "temsilî" bile olsa koddan üretilmeli; YZ'nin
   yazdığı makul görünen sayılar en zor fark edilen hatalardır.
+
+### Vaka 4 — Yığılı PR'ların birleştirilmesinde kapanan PR
+- **Ne oldu:** Faz 2–3 sonunda 13 açık PR vardı; bir kısmı birbirinin üstüne yığılıydı
+  (ör. Emre'nin #38'i, #37'nin dalını taban alıyordu). YZ, `gh pr merge --delete-branch` ile
+  #37'yi birleştirip dalını hemen sildi ve GitHub'ın bağlı PR'ı otomatik olarak `main`'e
+  çevireceğini varsaydı. Çevirme gerçekleşmedi: tabanı silinen #38 birleşmeden **kapandı**.
+- **Neden önemli:** Kapanan PR, frontend üyesinin Faz 3 işinin tamamıydı; fark edilmeseydi
+  bu iş `main`'e hiç girmeyecek, git geçmişinde de "kapatıldı" olarak görünecekti.
+- **Tespit ve düzeltme:** Her birleştirmeden sonra açık PR listesi kontrol edildi; #38'in
+  listede olmadığı görüldü. Silinen dal eski SHA'sıyla geri itildi, #38 yeniden açılıp tabanı
+  `main`'e çevrildi ve birleştirildi. Kalan 9 PR'lık backend zinciri için sıra değiştirildi:
+  önce PR birleştirilir, sonra **bir üstteki PR'ın tabanı açıkça `main`'e çevrilir**, dal en
+  son silinir.
+- **Ders:** YZ'nin bir aracın yan etkisi hakkındaki varsayımı (burada GitHub'ın otomatik
+  taban çevirmesi) geri alınması zor işlemlerden önce doğrulanmalı; toplu işlemde her adımın
+  sonucu bir sonraki adımdan önce kontrol edilmeli.
