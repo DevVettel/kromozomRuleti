@@ -20,13 +20,34 @@ const success = (pedigree: Pedigree, createdId: string | null = null): EditResul
 });
 const failure = (error: string): EditResult => ({ ok: false, error });
 
+function seqOf(id: string): number {
+  return Number(/^p(\d+)$/.exec(id)?.[1] ?? 0);
+}
+
+/**
+ * Yeni kimlik: şimdiye kadar verilmiş en büyük numaranın bir fazlası. Silinen bireyin kimliği
+ * tekrar kullanılmaz; yoksa eski kimliğe bağlı seçimler (ör. risk panelindeki baba) sessizce
+ * yeni ve ilgisiz bir bireye kayardı.
+ */
 function nextId(pedigree: Pedigree): string {
-  const max = pedigree.individuals.reduce((m, i) => {
-    const n = Number(/^p(\d+)$/.exec(i.id)?.[1] ?? 0);
-    return Math.max(m, n);
-  }, 0);
+  const max = pedigree.individuals.reduce(
+    (m, i) => Math.max(m, seqOf(i.id)),
+    pedigree.lastSeq ?? 0,
+  );
   return `p${max + 1}`;
 }
+
+/** Bireyi (ve varsa eş kaydını) ekler, verilen en büyük kimlik numarasını günceller. */
+function withIndividual(pedigree: Pedigree, individual: Individual, union?: Union): Pedigree {
+  return {
+    individuals: [...pedigree.individuals, individual],
+    unions: union ? [...pedigree.unions, union] : pedigree.unions,
+    lastSeq: Math.max(pedigree.lastSeq ?? 0, seqOf(individual.id)),
+  };
+}
+
+/** Yerleşimin otomatik verdiği kuşak/sıra etiketi biçimi, ör. "II-3". */
+const POSITION_LABEL = /^[IVXLCDM]+-\d+$/i;
 
 function newIndividual(id: string, sex: Sex, phenotype: Phenotype): Individual {
   return { id, label: "", sex, phenotype, father: null, mother: null };
@@ -55,10 +76,7 @@ function oppositeSex(sex: "M" | "F"): "M" | "F" {
 export function addFounder(pedigree: Pedigree, sex: Sex): EditResult {
   if (!roomFor(pedigree, 1)) return failure(LIMIT_ERROR);
   const id = nextId(pedigree);
-  return success(
-    { ...pedigree, individuals: [...pedigree.individuals, newIndividual(id, sex, "unaffected")] },
-    id,
-  );
+  return success(withIndividual(pedigree, newIndividual(id, sex, "unaffected")), id);
 }
 
 /** Seçili bireye karşı cinsten yeni bir eş ekler. */
@@ -69,13 +87,7 @@ export function addSpouse(pedigree: Pedigree, id: string): EditResult {
   if (!roomFor(pedigree, 1)) return failure(LIMIT_ERROR);
   const spouseId = nextId(pedigree);
   const spouse = newIndividual(spouseId, oppositeSex(person.sex), "unaffected");
-  return success(
-    {
-      individuals: [...pedigree.individuals, spouse],
-      unions: [...pedigree.unions, [id, spouseId]],
-    },
-    spouseId,
-  );
+  return success(withIndividual(pedigree, spouse, [id, spouseId]), spouseId);
 }
 
 /**
@@ -93,10 +105,7 @@ export function addChild(pedigree: Pedigree, parentId: string, sex: Sex): EditRe
     if (!roomFor(pedigree, 2)) return failure(LIMIT_ERROR);
     otherId = nextId(pedigree);
     const spouse = newIndividual(otherId, oppositeSex(parent.sex), "unknown");
-    working = {
-      individuals: [...pedigree.individuals, spouse],
-      unions: [...pedigree.unions, [parentId, otherId]],
-    };
+    working = withIndividual(pedigree, spouse, [parentId, otherId]);
   } else if (!roomFor(pedigree, 1)) {
     return failure(LIMIT_ERROR);
   }
@@ -109,7 +118,7 @@ export function addChild(pedigree: Pedigree, parentId: string, sex: Sex): EditRe
   const mother = parent.sex === "F" ? parent.id : other.id;
   const childId = nextId(working);
   const child: Individual = { ...newIndividual(childId, sex, "unaffected"), father, mother };
-  return success({ ...working, individuals: [...working.individuals, child] }, childId);
+  return success(withIndividual(working, child), childId);
 }
 
 export interface IndividualPatch {
@@ -125,6 +134,11 @@ export function updateIndividual(pedigree: Pedigree, id: string, patch: Individu
 
   if (patch.label !== undefined && patch.label.length > MAX_LABEL_LENGTH) {
     return failure(`Etiket en fazla ${MAX_LABEL_LENGTH} karakter olabilir.`);
+  }
+  if (patch.label !== undefined && POSITION_LABEL.test(patch.label.trim())) {
+    // Analiz gerekçeleri bireyleri "II-3" gibi konum etiketiyle anar; aynı biçimde bir etiket
+    // gerekçenin başka bir bireyi gösteriyormuş gibi okunmasına yol açar.
+    return failure("“II-3” gibi kuşak/sıra biçiminde etiket kullanılamaz; bu adlar otomatik verilir.");
   }
   if (patch.sex !== undefined && patch.sex !== person.sex) {
     // Baba erkek, anne kadın olmak zorunda; eşi olan bireyin cinsiyeti çifti bozar.
@@ -151,5 +165,5 @@ export function removeIndividual(pedigree: Pedigree, id: string): EditResult {
     .filter((i) => i.id !== id)
     .map((i) => (i.father === id || i.mother === id ? { ...i, father: null, mother: null } : i));
   const unions: Union[] = pedigree.unions.filter(([a, b]) => a !== id && b !== id);
-  return success({ individuals, unions });
+  return success({ ...pedigree, individuals, unions });
 }

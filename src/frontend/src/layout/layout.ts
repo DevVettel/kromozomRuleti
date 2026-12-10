@@ -103,46 +103,63 @@ export function assignGenerations(pedigree: Pedigree): Map<string, number> {
   const genOf = (id: string): number => generation.get(id) ?? 0;
   const limit = individuals.length;
 
-  // Aşama 1: ebeveyn grafiğinde kuruculardan en uzun yol. Değerler yalnızca artar;
-  // döngü yoksa hiçbir kuşak birey sayısını aşamaz.
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const ind of individuals) {
-      const parents = parentsOf(ind, ids);
-      if (parents.length === 0) continue;
-      const candidate = 1 + Math.max(...parents.map(genOf));
-      if (candidate > genOf(ind.id)) {
-        if (candidate > limit) throw new PedigreeCycleError();
-        generation.set(ind.id, candidate);
-        changed = true;
-      }
-    }
-  }
-
-  // Aşama 2: çocuğu olan kurucu, en üstteki çocuğunun bir üst kuşağına iner (dışarıdan gelen
-  // eş). Çocuğun ebeveynlerinin en derini değişmediği için Aşama 1'in sonucu bozulmaz.
   const childrenOf = new Map<string, string[]>();
   for (const ind of individuals) {
     for (const p of parentsOf(ind, ids)) {
       childrenOf.set(p, [...(childrenOf.get(p) ?? []), ind.id]);
     }
   }
-  const founders = individuals.filter((i) => parentsOf(i, ids).length === 0);
-  for (const founder of founders) {
-    const children = childrenOf.get(founder.id);
-    if (children) generation.set(founder.id, Math.min(...children.map(genOf)) - 1);
+  const isFounder = (id: string): boolean => {
+    const ind = individuals.find((i) => i.id === id);
+    return ind !== undefined && parentsOf(ind, ids).length === 0;
+  };
+  const descendantsOf = (id: string): Set<string> => {
+    const seen = new Set<string>();
+    const stack = [...(childrenOf.get(id) ?? [])];
+    while (stack.length > 0) {
+      const next = stack.pop();
+      if (next === undefined || seen.has(next)) continue;
+      seen.add(next);
+      stack.push(...(childrenOf.get(next) ?? []));
+    }
+    return seen;
+  };
+
+  // Kurucunun kuşağını belirleyen "kan bağı olan" eşler: ebeveyni olan ve kurucunun kendi
+  // torunu olmayan eşler. Torun hariç tutulur; yoksa hem anne hem büyükanne olan biri
+  // kendi torununun kuşağına çekilip sahte bir döngü oluştururdu.
+  const anchorPartners = new Map<string, string[]>();
+  for (const ind of individuals) {
+    if (parentsOf(ind, ids).length > 0) continue;
+    const descendants = descendantsOf(ind.id);
+    anchorPartners.set(
+      ind.id,
+      (partners.get(ind.id) ?? []).filter((p) => !isFounder(p) && !descendants.has(p)),
+    );
   }
 
-  // Aşama 3: çocuksuz kurucu eş, eşinin kuşağına çekilir (zincirler için sabit noktaya kadar).
-  changed = true;
+  // Sabit nokta: değerler yalnızca artar. Döngü yoksa hiçbir kuşak birey sayısını aşamaz.
+  //  - Ebeveyni olan birey: ebeveynlerinin en derininin bir altı (kuruculardan en uzun yol).
+  //  - Dışarıdan gelen kurucu eş: kan bağı olan eşinin kuşağı; yoksa en üstteki çocuğunun
+  //    bir üstü; çocuğu da yoksa eşinin kuşağı.
+  let changed = true;
   while (changed) {
     changed = false;
-    for (const founder of founders) {
-      if (childrenOf.has(founder.id)) continue;
-      const candidate = Math.max(0, ...(partners.get(founder.id) ?? []).map(genOf));
-      if (candidate > genOf(founder.id)) {
-        generation.set(founder.id, candidate);
+    for (const ind of individuals) {
+      const parents = parentsOf(ind, ids);
+      let candidate: number;
+      if (parents.length > 0) {
+        candidate = 1 + Math.max(...parents.map(genOf));
+      } else {
+        const anchors = anchorPartners.get(ind.id) ?? [];
+        const children = childrenOf.get(ind.id);
+        if (anchors.length > 0) candidate = Math.max(...anchors.map(genOf));
+        else if (children) candidate = Math.min(...children.map(genOf)) - 1;
+        else candidate = Math.max(0, ...(partners.get(ind.id) ?? []).map(genOf));
+      }
+      if (candidate > genOf(ind.id)) {
+        if (candidate > limit) throw new PedigreeCycleError();
+        generation.set(ind.id, candidate);
         changed = true;
       }
     }

@@ -215,3 +215,30 @@ describe("layoutPedigree — kenar durumları", () => {
     }
   });
 });
+
+describe("assignGenerations — birden fazla eşli kurucu", () => {
+  it("aileye eş olarak giren kurucu, ikinci eşiyle birlikte kan bağı olan eşinin kuşağında kalır", () => {
+    // dede ─ nine → A; A ─ F → c; F ─ T → d   (F ve T dışarıdan gelen kurucular)
+    const pedigree: Pedigree = {
+      individuals: [
+        person("dede", "M"),
+        person("nine", "F"),
+        person("A", "M", "dede", "nine"),
+        person("F", "F"),
+        person("c", "M", "A", "F"),
+        person("T", "M"),
+        person("d", "F", "T", "F"),
+      ],
+      unions: [],
+    };
+    expect(Object.fromEntries(assignGenerations(pedigree))).toEqual({
+      dede: 0,
+      nine: 0,
+      A: 1,
+      F: 1,
+      c: 2,
+      T: 1,
+      d: 2,
+    });
+  });
+});

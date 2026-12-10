@@ -132,3 +132,19 @@ describe("removeIndividual", () => {
     expect(removeIndividual(EMPTY_PEDIGREE, "p9").ok).toBe(false);
   });
 });
+
+describe("kimlik ve etiket düzeltmeleri", () => {
+  it("silinen bireyin kimliğini yeni bireye tekrar vermez", () => {
+    let pedigree = couple(); // p1, p2
+    pedigree = ok(addFounder(pedigree, "M")).pedigree; // p3
+    pedigree = ok(removeIndividual(pedigree, "p3")).pedigree;
+    const { createdId } = ok(addFounder(pedigree, "M"));
+    expect(createdId).toBe("p4");
+  });
+
+  it("“II-3” gibi konum biçimindeki etiketi reddeder, sıradan etiketi kabul eder", () => {
+    expect(updateIndividual(couple(), "p1", { label: "II-3" }).ok).toBe(false);
+    expect(updateIndividual(couple(), "p1", { label: " iv-12 " }).ok).toBe(false);
+    expect(updateIndividual(couple(), "p1", { label: "Dede" }).ok).toBe(true);
+  });
+});

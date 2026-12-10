@@ -10,8 +10,9 @@ import {
   updateIndividual,
   type EditResult,
 } from "../pedigree/editor";
-import { EMPTY_PEDIGREE, type Pedigree, type Phenotype, type Sex } from "../pedigree/types";
-import { PedigreeChart } from "./PedigreeChart";
+import type { Pedigree, Phenotype, Sex } from "../pedigree/types";
+import { displayName } from "../pedigree/names";
+import { PedigreeChart, type ChartHighlight } from "./PedigreeChart";
 
 const SEX_OPTIONS: readonly { value: Sex; label: string }[] = [
   { value: "M", label: "Erkek" },
@@ -41,9 +42,22 @@ function positionLabelOf(pedigree: Pedigree, id: string): string {
   }
 }
 
-export function PedigreeEditor() {
-  const [pedigree, setPedigree] = useState<Pedigree>(EMPTY_PEDIGREE);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+interface PedigreeEditorProps {
+  readonly pedigree: Pedigree;
+  readonly onChange: (pedigree: Pedigree) => void;
+  readonly selectedId: string | null;
+  readonly onSelect: (id: string | null) => void;
+  readonly highlight?: ChartHighlight;
+}
+
+/** Soyağacı state'i üst bileşende tutulur; analiz ve risk panelleri aynı soyağacını okur. */
+export function PedigreeEditor({
+  pedigree,
+  onChange: setPedigree,
+  selectedId,
+  onSelect: setSelectedId,
+  highlight,
+}: PedigreeEditorProps) {
   const [error, setError] = useState<string | null>(null);
 
   const selected = pedigree.individuals.find((i) => i.id === selectedId) ?? null;
@@ -91,12 +105,17 @@ export function PedigreeEditor() {
 
       <div className="editor-body">
         <div className="pedigree-canvas">
-          <PedigreeChart pedigree={pedigree} selectedId={selectedId} onSelect={setSelectedId} />
+          <PedigreeChart
+            pedigree={pedigree}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            highlight={highlight}
+          />
         </div>
 
         {selected && (
           <aside className="editor-panel" aria-label="Seçili birey">
-            <h3>{selected.label.trim() || selectedPosition}</h3>
+            <h3>{displayName(selected.label, selectedPosition)}</h3>
 
             <label>
               Etiket
@@ -108,7 +127,7 @@ export function PedigreeEditor() {
                 onChange={(e) => apply(updateIndividual(pedigree, selected.id, { label: e.target.value }))}
               />
             </label>
-            <p className="editor-hint">Gerçek isim yazmayın; “Anne”, “II-3” gibi etiketler yeterli.</p>
+            <p className="editor-hint">Gerçek isim yazmayın; “Anne”, “Dede” gibi etiketler yeterli. “II-3” gibi adlar otomatik verilir.</p>
 
             <label>
               Cinsiyet
