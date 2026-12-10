@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.core.models import AnalysisParams, Pedigree
 from app.core.modes import Mode
 from app.core.risk import Analysis, Estimates, ModeAnalysis, ModeRisk, RiskReport
+from app.core.roulette import MAX_CHILDREN, RouletteResult
 from app.core.samples import Sample
 
 # --- Ortak hata biçimi --------------------------------------------------------------------
@@ -147,4 +148,40 @@ class SampleDetail(SampleSummary):
             **SampleSummary.build(sample).model_dump(),
             pedigree=sample.pedigree,
             risk_parents=sample.risk_parents,
+        )
+
+
+# --- POST /api/roulette ---------------------------------------------------------------------
+
+# Seed JavaScript'in güvenli tam sayı aralığında kalsın diye 31 bitle sınırlı.
+MAX_SEED = 2**31 - 1
+
+
+class RouletteRequest(BaseModel):
+    pedigree: Pedigree
+    father: str
+    mother: str
+    # Verilmezse sonsalı en yüksek tutarlı model kullanılır.
+    mode: Mode | None = None
+    n: int = Field(default=1, ge=1, le=MAX_CHILDREN)
+    # Verilmezse sunucu üretir ve yanıtta döner; aynı seed aynı çocukları verir.
+    seed: int | None = Field(default=None, ge=0, le=MAX_SEED)
+
+
+class RouletteResponse(RouletteResult):
+    seed: int
+    n: int
+    params: AnalysisParams
+    elapsed_ms: int
+
+    @classmethod
+    def build(
+        cls, result: RouletteResult, seed: int, params: AnalysisParams, elapsed_ms: int
+    ) -> "RouletteResponse":
+        return cls(
+            **result.model_dump(),
+            seed=seed,
+            n=len(result.children),
+            params=params,
+            elapsed_ms=elapsed_ms,
         )

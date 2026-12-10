@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.schemas import ErrorBody, ErrorResponse
 from app.core.risk import RiskTargetError
+from app.core.roulette import RouletteError
 from app.core.validate import StructuralError
 
 # Hedef birey yoksa kaynak bulunamamıştır; rolüne uymayan birey ise girdi hatasıdır.
@@ -65,6 +66,11 @@ async def _risk_target_error(_: Request, exc: Exception) -> JSONResponse:
     return error_response(status, ErrorBody(code=exc.code, message=exc.message))
 
 
+async def _roulette_error(_: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, RouletteError)
+    return error_response(422, ErrorBody(code=exc.code, message=exc.message))
+
+
 async def _request_validation_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, RequestValidationError)
     return error_response(
@@ -92,5 +98,6 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ApiError, _api_error)
     app.add_exception_handler(StructuralError, _structural_error)
     app.add_exception_handler(RiskTargetError, _risk_target_error)
+    app.add_exception_handler(RouletteError, _roulette_error)
     app.add_exception_handler(RequestValidationError, _request_validation_error)
     app.add_exception_handler(StarletteHTTPException, _http_error)
