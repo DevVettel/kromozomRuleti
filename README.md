@@ -71,9 +71,9 @@ cd src/frontend && npm run lint && npm run typecheck && npm test
 
 ## Ekip
 
-| Üye | Rol |
-| :--- | :--- |
-| _(Ad Soyad)_ | Genetik motor, API, veritabanı |
-| _(Ad Soyad)_ | Frontend (SVG editör), DevOps, CI/CD |
+| Üye | GitHub | Rol |
+| :--- | :--- | :--- |
+| Enes Öztürk | [@DevVettel](https://github.com/DevVettel) | Genetik motor, API, veritabanı |
+| Emre Alma | [@emrealmaa](https://github.com/emrealmaa) | Frontend (SVG editör), DevOps, CI/CD |
 
 Çalışma kuralları ve YZ asistanı sözleşmesi için: [CLAUDE.md](CLAUDE.md)
