@@ -1,0 +1,97 @@
+{
+  "modes": [
+    {
+      "mode": "AD",
+      "name": "Otozomal dominant",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "violations": [
+        {
+          "individual": "II-2",
+          "related": [
+            "I-1",
+            "I-2"
+          ],
+          "rule": "affected_child_needs_affected_parent",
+          "message": "II-2 etkilenmiş, ancak ebeveynleri I-1 ve I-2 etkilenmemiş. Tam penetransla etkilenmemiş bir ebeveyn D aleli taşıyamaz."
+        }
+      ]
+    },
+    {
+      "mode": "AR",
+      "name": "Otozomal resesif",
+      "status": "consistent",
+      "posterior": 1.0,
+      "violations": []
+    },
+    {
+      "mode": "XLD",
+      "name": "X'e bağlı dominant",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "violations": [
+        {
+          "individual": "II-2",
+          "related": [
+            "I-1",
+            "I-2"
+          ],
+          "rule": "affected_child_needs_affected_parent",
+          "message": "II-2 etkilenmiş, ancak ebeveynleri I-1 ve I-2 etkilenmemiş. X'e bağlı dominant kalıtımda Xᴰ ancak etkilenmiş bir ebeveynden gelebilir."
+        }
+      ]
+    },
+    {
+      "mode": "XLR",
+      "name": "X'e bağlı resesif",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "violations": [
+        {
+          "individual": "II-2",
+          "related": [
+            "I-1"
+          ],
+          "rule": "affected_daughter_needs_affected_father",
+          "message": "II-2 etkilenmiş bir kız, ancak babası I-1 etkilenmemiş. Etkilenmiş kızın iki Xᴰ'si olmalı; birini babasından alır ve tek X'i Xᴰ olan baba da etkilenmiş olurdu."
+        }
+      ]
+    },
+    {
+      "mode": "YL",
+      "name": "Y'ye bağlı",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "violations": [
+        {
+          "individual": "II-2",
+          "related": [],
+          "rule": "female_cannot_be_affected",
+          "message": "II-2 kadın ve etkilenmiş. Kadında Y kromozomu bulunmadığı için Y'ye bağlı bir özellik kadında görülemez."
+        }
+      ]
+    },
+    {
+      "mode": "MT",
+      "name": "Mitokondriyal",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "violations": [
+        {
+          "individual": "II-2",
+          "related": [
+            "I-2"
+          ],
+          "rule": "affected_child_needs_affected_mother",
+          "message": "II-2 etkilenmiş, ancak annesi I-2 etkilenmemiş. Mitokondri yalnızca anneden çocuğa geçer."
+        }
+      ]
+    }
+  ],
+  "best_mode": "AR",
+  "params": {
+    "allele_freq": 0.01,
+    "penetrance": 1.0
+  },
+  "elapsed_ms": 4
+}

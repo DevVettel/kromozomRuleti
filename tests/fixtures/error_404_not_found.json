@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "not_found",
+    "message": "'yok' kimlikli örnek bulunamadı.",
+    "details": {}
+  }
+}
