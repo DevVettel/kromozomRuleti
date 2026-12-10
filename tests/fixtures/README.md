@@ -13,6 +13,8 @@ Hepsi `app/api/schemas.py`'deki modellere uyar ve gerçek motor çıktısından
 | `risk_response_individual.json` | `POST /api/risk` → `200` | `estimates.individual` dolu |
 | `risk_request_child.json` | `POST /api/risk` gövdesi | I-1 × I-2'nin sonraki çocuğu |
 | `risk_response_child.json` | `POST /api/risk` → `200` | `estimates.son` ve `estimates.daughter` dolu (AR: %25) |
+| `roulette_request.json` | `POST /api/roulette` gövdesi | I-1 × I-2'den 20 çocuk, `seed: 42` |
+| `roulette_response.json` | `POST /api/roulette` → `200` | Çekilen ebeveyn genotipleri, çocuklar ve kümülatif oran |
 | `samples_response.json` | `GET /api/samples` → `200` | Örnek listesi |
 | `sample_detail_response.json` | `GET /api/samples/{id}` → `200` | Hemofili örneği, soyağacıyla |
 | `error_422_structural.json` | herhangi bir uç → `422` | Döngü içeren soyağacı |
@@ -29,6 +31,9 @@ Frontend için önemli kurallar:
 - Genotipleri kullanıcıya `display` alanıyla gösterin (`XᴰXᵈ`), `genotype` alanı koddaki
   kimliktir.
 - `average.*.genotypes` her zaman boştur; modellerin genotip alfabeleri farklıdır.
+- Rulette `children[].affected_ratio` o çocuğa kadarki gözlenen orandır (yakınsama
+  grafiğinin y değeri); `expected_affected` grafikteki referans çizgisidir. Aynı `seed`
+  her zaman aynı çocukları verir; `seed` gönderilmezse sunucu üretip yanıtta döner.
 
 Şema ya da motor değişirse yeniden üretin:
 

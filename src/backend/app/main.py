@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app import __version__
-from app.api import analysis, health, samples
+from app.api import analysis, health, roulette, samples
 from app.api.errors import register_error_handlers
 from app.config import get_settings
 from app.frontend import mount_frontend
@@ -27,6 +27,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(analysis.router)
     app.include_router(samples.router)
+    app.include_router(roulette.router)
 
     @app.exception_handler(Exception)
     async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:

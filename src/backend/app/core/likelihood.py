@@ -68,6 +68,34 @@ def compute(
     return LikelihoodResult(total, marginals, enumerator.states)
 
 
+def joint_distribution(
+    pedigree: Pedigree,
+    model: InheritanceModel,
+    domains: Mapping[str, tuple[Genotype, ...]],
+    pair: tuple[str, str],
+    *,
+    max_states: int = DEFAULT_MAX_STATES,
+) -> dict[tuple[Genotype, Genotype], float]:
+    """İki bireyin ortak genotip sonsalı P(g_a, g_b | F, model).
+
+    İki marjinalin çarpımı yetmez: ortak bir çocuğun fenotipi ebeveyn genotiplerini
+    birbirine bağlar (ör. AD'de etkilenmiş çocuğun D'si ebeveynlerden yalnızca birinden
+    gelmiş olabilir). Olabilirlik 0 ise boş sözlük döner.
+    """
+    first, second = pair
+    enumerator = _Enumerator(pedigree, model, domains, frozenset(pair), max_states)
+    total = enumerator.total({})
+    if total == 0:
+        return {}
+    joint: dict[tuple[Genotype, Genotype], float] = {}
+    for a in domains[first]:
+        for b in domains[second]:
+            weight = enumerator.total({first: a, second: b})
+            if weight > 0:
+                joint[(a, b)] = weight / total
+    return joint
+
+
 class _Enumerator:
     def __init__(
         self,

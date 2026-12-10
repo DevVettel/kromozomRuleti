@@ -178,17 +178,21 @@ def child_risk(
 ) -> RiskReport:
     """İki bireyin sonraki çocuğunun oğul ve kız için ayrı ayrı riski."""
     people = pedigree.by_key()
-    for key, sex, role in ((father, Sex.MALE, "baba"), (mother, Sex.FEMALE, "anne")):
-        if key not in people:
-            raise RiskTargetError("unknown_individual", f"'{key}' soyağacında yok.")
-        if people[key].sex is not sex:
-            raise RiskTargetError("wrong_parent_sex", f"{key} {role} olarak seçilemez.")
-
+    require_parents(people, father, mother)
     son_key, daughter_key = _free_keys(people, 2)
     son = Individual(key=son_key, sex=Sex.MALE, father=father, mother=mother)
     daughter = Individual(key=daughter_key, sex=Sex.FEMALE, father=father, mother=mother)
     extended = pedigree.model_copy(update={"individuals": [*pedigree.individuals, son, daughter]})
     return _report(extended, {"son": son, "daughter": daughter}, max_states)
+
+
+def require_parents(people: dict[str, Individual], father: str, mother: str) -> None:
+    """Seçilen iki birey soyağacında var ve rollerine uygun cinsiyette mi?"""
+    for key, sex, role in ((father, Sex.MALE, "baba"), (mother, Sex.FEMALE, "anne")):
+        if key not in people:
+            raise RiskTargetError("unknown_individual", f"'{key}' soyağacında yok.")
+        if people[key].sex is not sex:
+            raise RiskTargetError("wrong_parent_sex", f"{key} {role} olarak seçilemez.")
 
 
 def _report(pedigree: Pedigree, slots: dict[str, Individual], max_states: int) -> RiskReport:

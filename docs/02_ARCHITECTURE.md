@@ -147,7 +147,10 @@ koşullu genotip dağılımına göre `random.Random(seed)` ile örnekleme yapar
 birbirinden bağımsız örneklenmez: önce ebeveyn genotipleri sonsaldan bir kez çekilir, sonra
 tüm kardeşler o ebeveynlerden üretilir. Bu, gerçek bir ailede kardeşlerin aynı ebeveyn
 genotiplerini paylaşmasını doğru yansıtır (ör. ebeveynler `Dd × Dd` çekilirse oran 1/4'e,
-`DD × dd` çekilirse 0'a yakınsar). Yanıt, her çocuğun sonucu ve kümülatif gözlenen oranı
+`DD × dd` çekilirse 0'a yakınsar). Çift, iki marjinalin çarpımından değil ortak sonsaldan
+(`likelihood.joint_distribution`) çekilir: ortak bir çocuğun fenotipi ebeveyn genotiplerini
+birbirine bağlar (AD'de etkilenmiş çocuğun `D`'si ebeveynlerden yalnızca birinden gelmiş
+olabilir; marjinaller çarpılsaydı imkânsız `dd × dd` çiftine olasılık kalırdı). Yanıt, her çocuğun sonucu ve kümülatif gözlenen oranı
 içerir; frontend yakınsama grafiğini buradan çizer.
 
 ## Veritabanı Şeması (ERD)
@@ -267,6 +270,16 @@ ebeveyn (ör. kadın birey baba olarak) `422` döner.
 "expected_mode", "individual_count"}]}`. **`GET /api/samples/{sample_id}`** buna ek olarak
 `pedigree` ve risk panelinde önerilecek `risk_parents` çiftini döner.
 
+**`POST /api/roulette`** — gövde `{"pedigree": {...}, "father": "I-1", "mother": "I-2",
+"mode": "AR", "n": 100, "seed": 42}`. `mode` verilmezse sonsalı en yüksek tutarlı model,
+`seed` verilmezse sunucunun ürettiği bir sayı kullanılır; ikisi de yanıtta döner, böylece aynı
+istek aynı çocukları yeniden üretir. `n` 1–10.000 aralığındadır. Yanıt, ebeveynlerin bir kez
+çekilen genotiplerini (`father`, `mother`: `key`, `genotype`, `display`), bu çift için bir
+çocuğun etkilenme olasılığını (`expected_affected`), `affected_count`'u ve sırayla
+`children[]`'ı (`sex`, `genotype`, `display`, `affected`, o çocuğa kadarki gözlenen oran
+`affected_ratio`) taşır. Ebeveyn bulunamazsa `404`; rolüne uymayan ebeveyn, seçilen modelin
+soyağacıyla çelişmesi ya da hiçbir modelin tutarlı olmaması `422` döner.
+
 **Yapısal hata (`422`) örneği:** `{"error": {"code": "invalid_pedigree", "message": "...",
 "details": {"issues": [{"code": "cycle", "message": "...", "individuals": ["I-1", "II-1"]}]}}}`.
 
@@ -279,8 +292,11 @@ olması bir **sonuçtur**, bu yüzden `200` içinde döner (bkz. ADR-05).
 | :--- | :--- | :--- |
 | `invalid_pedigree` | `422` | Soyağacı yapısal olarak geçersiz; `details.issues[]` her sorunu bireyleriyle listeler |
 | `validation_error` | `422` | Gövde şemaya uymuyor (eksik alan, yanlış tip, aralık dışı parametre); `details.errors[]` alanın yolunu (`loc`) verir |
-| `unknown_individual` | `404` | Risk hedefindeki birey soyağacında yok |
-| `wrong_parent_sex` | `422` | Çocuk riski için seçilen baba erkek ya da anne kadın değil |
+| `unknown_individual` | `404` | Risk hedefindeki ya da rulet için seçilen birey soyağacında yok |
+| `wrong_parent_sex` | `422` | Çocuk riski ya da rulet için seçilen baba erkek ya da anne kadın değil |
+| `mode_inconsistent` | `422` | Rulet için seçilen model soyağacıyla çelişiyor |
+| `no_consistent_mode` | `422` | Model seçilmedi ve soyağacını açıklayan hiçbir model yok |
+| `too_complex` | `422` | Seçilen model için ebeveyn çiftinin dağılımı `MAX_STATES` içinde hesaplanamadı |
 | `not_found` | `404` | Örnek ya da yol bulunamadı |
 | `method_not_allowed` | `405` | Yol var ama metot yanlış |
 | `internal_error` | `500` | Beklenmeyen hata; ayrıntı yalnızca sunucu loguna yazılır |

@@ -18,12 +18,15 @@ from app.api.schemas import (
     IndividualTarget,
     RiskRequest,
     RiskResponse,
+    RouletteRequest,
+    RouletteResponse,
     SampleDetail,
     SampleListResponse,
     SampleSummary,
 )
 from app.core.models import Individual, Pedigree, Sex
 from app.core.risk import analyze, child_risk, individual_risk
+from app.core.roulette import spin
 from app.core.samples import SAMPLES, get_sample
 from app.core.validate import validate_structure
 
@@ -72,6 +75,7 @@ def build_fixtures() -> dict[str, Any]:
     child = RiskRequest(
         pedigree=cystic, target=ChildTarget(type="child", father="I-1", mother="I-2")
     )
+    roulette = RouletteRequest(pedigree=cystic, father="I-1", mother="I-2", n=20, seed=42)
     fixtures: dict[str, Any] = {
         "analyze_request.json": cystic,
         "analyze_response.json": _analyze(cystic),
@@ -83,6 +87,10 @@ def build_fixtures() -> dict[str, Any]:
         "risk_request_child.json": child,
         "risk_response_child.json": RiskResponse.build(
             child.target, child_risk(cystic, "I-1", "I-2"), cystic.params, ELAPSED_MS
+        ),
+        "roulette_request.json": roulette,
+        "roulette_response.json": RouletteResponse.build(
+            spin(cystic, "I-1", "I-2", n=20, seed=42), 42, cystic.params, ELAPSED_MS
         ),
         "samples_response.json": SampleListResponse(
             samples=[SampleSummary.build(sample) for sample in SAMPLES]
