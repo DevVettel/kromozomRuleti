@@ -12,6 +12,9 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
+    # Kalıcılık (ADR-02): ORM ve Postgres sürücüsü (psycopg 3, derleme gerektirmeyen tekerlek).
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
 ]
 
 [project.optional-dependencies]
