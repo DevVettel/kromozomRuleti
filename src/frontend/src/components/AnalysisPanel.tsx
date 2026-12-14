@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, errorMessages } from "../api";
 import { keysToIds, toApiPedigree } from "../api/mapping";
-import type { AnalyzeResponse, ModeResult, Violation } from "../api/types";
+import type { AnalysisParams, AnalyzeResponse, ModeResult, Violation } from "../api/types";
 import { formatPercent } from "../format";
 import { PedigreeCycleError } from "../layout/layout";
 import type { Pedigree } from "../pedigree/types";
@@ -11,12 +11,14 @@ import type { ChartHighlight } from "./PedigreeChart";
 interface AnalysisRun {
   /** Analizin yapıldığı soyağacı; değişirse sonuç bayattır. */
   readonly pedigree: Pedigree;
+  readonly params: AnalysisParams;
   readonly response: AnalyzeResponse;
   readonly keyToId: ReadonlyMap<string, string>;
 }
 
 interface AnalysisPanelProps {
   readonly pedigree: Pedigree;
+  readonly params: AnalysisParams;
   readonly onHighlight: (highlight: ChartHighlight | null) => void;
 }
 
@@ -75,13 +77,13 @@ function ModeCard({
   );
 }
 
-export function AnalysisPanel({ pedigree, onHighlight }: AnalysisPanelProps) {
+export function AnalysisPanel({ pedigree, params, onHighlight }: AnalysisPanelProps) {
   const [run, setRun] = useState<AnalysisRun | null>(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [selectedViolation, setSelectedViolation] = useState<string | null>(null);
 
-  const stale = run !== null && run.pedigree !== pedigree;
+  const stale = run !== null && (run.pedigree !== pedigree || run.params !== params);
   // Soyağacı değişince vurgu temizlenir; bayat sonuçta hiçbir gerekçe basılı görünmemeli.
   const activeViolation = stale ? null : selectedViolation;
 
@@ -91,9 +93,9 @@ export function AnalysisPanel({ pedigree, onHighlight }: AnalysisPanelProps) {
     setSelectedViolation(null);
     onHighlight(null);
     try {
-      const { pedigree: request, keyToId } = toApiPedigree(pedigree);
+      const { pedigree: request, keyToId } = toApiPedigree(pedigree, params);
       const response = await api.analyze(request);
-      setRun({ pedigree, response, keyToId });
+      setRun({ pedigree, params, response, keyToId });
     } catch (err) {
       setRun(null);
       setErrors(err instanceof PedigreeCycleError ? [err.message] : errorMessages(err));
@@ -149,7 +151,8 @@ export function AnalysisPanel({ pedigree, onHighlight }: AnalysisPanelProps) {
         <>
           {stale && (
             <p className="stale-note" role="status">
-              Soyağacı analizden sonra değişti; sonuçlar güncel değil. Yeniden analiz edin.
+              Soyağacı ya da parametreler analizden sonra değişti; sonuçlar güncel değil. Yeniden
+              analiz edin.
             </p>
           )}
           <p className="panel-hint">

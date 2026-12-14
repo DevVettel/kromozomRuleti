@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, errorMessages } from "../api";
 import { toApiPedigree } from "../api/mapping";
-import { MAX_SEED, MODE_CODES, type ModeCode, type RouletteResponse, type SimulatedChild } from "../api/types";
+import { MAX_SEED, MODE_CODES, type AnalysisParams, type ModeCode, type RouletteResponse, type SimulatedChild } from "../api/types";
 import { formatPercent } from "../format";
 import { PedigreeCycleError, layoutPedigree } from "../layout/layout";
 import { displayName } from "../pedigree/names";
@@ -18,11 +18,13 @@ const SPIN_FALLBACK_MS = 3200;
 
 interface RoulettePanelProps {
   readonly pedigree: Pedigree;
+  readonly params: AnalysisParams;
   readonly selectedId: string | null;
 }
 
 interface Run {
   readonly pedigree: Pedigree;
+  readonly params: AnalysisParams;
   readonly response: RouletteResponse;
 }
 
@@ -66,7 +68,7 @@ function DrawSummary({ response, nameOf }: { response: RouletteResponse; nameOf:
   );
 }
 
-export function RoulettePanel({ pedigree, selectedId }: RoulettePanelProps) {
+export function RoulettePanel({ pedigree, params, selectedId }: RoulettePanelProps) {
   const [chosenFather, setChosenFather] = useState<string | null>(null);
   const [chosenMother, setChosenMother] = useState<string | null>(null);
   const [mode, setMode] = useState<ModeCode | "">("");
@@ -113,7 +115,7 @@ export function RoulettePanel({ pedigree, selectedId }: RoulettePanelProps) {
     setLoading(kind);
     setErrors([]);
     try {
-      const { pedigree: request, idToKey } = toApiPedigree(pedigree);
+      const { pedigree: request, idToKey } = toApiPedigree(pedigree, params);
       const response = await api.roulette({
         pedigree: request,
         father: idToKey.get(father.id) ?? father.id,
@@ -123,12 +125,12 @@ export function RoulettePanel({ pedigree, selectedId }: RoulettePanelProps) {
         ...(seed === undefined ? {} : { seed }),
       });
       if (kind === "batch") {
-        setBatch({ pedigree, response });
+        setBatch({ pedigree, params, response });
         return;
       }
       const child = response.children[0];
       if (!child) return;
-      setSpin({ pedigree, response });
+      setSpin({ pedigree, params, response });
       const target = landingRotation(rotation, child.affected, response.expected_affected, response.seed);
       if (prefersReducedMotion()) {
         setRotation(target);
@@ -150,8 +152,8 @@ export function RoulettePanel({ pedigree, selectedId }: RoulettePanelProps) {
   const nameOfKey = (key: string) => keyNames.get(key) ?? key;
   const spunChild = spin && !spinning ? spin.response.children[0] : undefined;
   const ready = father !== undefined && mother !== undefined && loading === null && !spinning;
-  const staleSpin = spin !== null && spin.pedigree !== pedigree;
-  const staleBatch = batch !== null && batch.pedigree !== pedigree;
+  const staleSpin = spin !== null && (spin.pedigree !== pedigree || spin.params !== params);
+  const staleBatch = batch !== null && (batch.pedigree !== pedigree || batch.params !== params);
 
   return (
     <section className="roulette" aria-labelledby="roulette-title">
@@ -229,7 +231,8 @@ export function RoulettePanel({ pedigree, selectedId }: RoulettePanelProps) {
 
       {(staleBatch || staleSpin) && (
         <p className="stale-note" role="status">
-          Soyağacı simülasyondan sonra değişti; sonuçlar güncel değil. Yeniden çevirin.
+          Soyağacı ya da parametreler simülasyondan sonra değişti; sonuçlar güncel değil.
+          Yeniden çevirin.
         </p>
       )}
 

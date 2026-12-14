@@ -807,3 +807,56 @@ body {
     transition: none;
   }
 }
+
+/* ---- Model parametreleri ---- */
+.params details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  cursor: pointer;
+}
+
+.params summary h2 {
+  display: inline;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.params-summary {
+  color: #59636e;
+  font-size: 0.9rem;
+}
+
+.params-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+.params-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.params-fields input[type="range"] {
+  width: 100%;
+}
+
+.params summary::before {
+  content: "▸";
+  margin-right: 0.25rem;
+}
+
+.params details[open] > summary::before {
+  content: "▾";
+}
+
+.export-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

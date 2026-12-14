@@ -20,7 +20,7 @@ export interface SavedDocument {
 
 interface SavePanelProps {
   readonly pedigree: Pedigree;
-  readonly params?: AnalysisParams;
+  readonly params: AnalysisParams;
   readonly saved: SavedDocument | null;
   readonly onSaved: (saved: SavedDocument) => void;
 }
@@ -37,6 +37,8 @@ export function SavePanel({ pedigree, params, saved, onSaved }: SavePanelProps) 
   const dirty =
     saved !== null &&
     (saved.pedigree !== pedigree ||
+      saved.record.pedigree.params.allele_freq !== params.allele_freq ||
+      saved.record.pedigree.params.penetrance !== params.penetrance ||
       saved.record.title !== title.trim() ||
       saved.record.description !== description.trim());
   const canSave = pedigree.individuals.length > 0 && title.trim().length > 0 && !busy;
