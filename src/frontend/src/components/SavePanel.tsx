@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, errorMessages } from "../api";
 import { toApiPedigree } from "../api/mapping";
 import {
@@ -33,6 +33,14 @@ export function SavePanel({ pedigree, params, saved, onSaved }: SavePanelProps) 
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [copyState, setCopyState] = useState<CopyState>("idle");
+  // Panel belge değişince yeniden kurulur (key); eski belgenin kaydı yeni belgeye bağlanmasın.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const dirty =
     saved !== null &&
@@ -58,7 +66,7 @@ export function SavePanel({ pedigree, params, saved, onSaved }: SavePanelProps) 
         saved && !asNew
           ? await api.updatePedigree(saved.record.slug, request)
           : await api.savePedigree(request);
-      onSaved({ record, pedigree });
+      if (mounted.current) onSaved({ record, pedigree });
     } catch (err) {
       setErrors(err instanceof PedigreeCycleError ? [err.message] : errorMessages(err));
     } finally {

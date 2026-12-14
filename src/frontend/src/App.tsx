@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, errorMessages } from "./api";
 import { fromApiPedigree } from "./api/mapping";
 import { DEFAULT_PARAMS, type AnalysisParams } from "./api/types";
@@ -39,6 +39,14 @@ export function App() {
   const [initialSlug] = useState(() => readSlug(window.location.search));
   const [opening, setOpening] = useState(initialSlug !== null);
   const [openErrors, setOpenErrors] = useState<string[]>([]);
+  // Kullanıcı bağlantı açılırken çizmeye ya da başka belge yüklemeye başladıysa, geç gelen
+  // kayıt onun işinin üzerine yazılmasın.
+  const userTookOver = useRef(false);
+
+  const editPedigree = (next: Pedigree) => {
+    userTookOver.current = true;
+    changePedigree(next);
+  };
 
   const changePedigree = (next: Pedigree) => {
     setPedigree(next);
@@ -56,6 +64,7 @@ export function App() {
     setSelectedId(null);
     setSaved(savedDocument);
     setDocumentId((d) => d + 1);
+    setOpenErrors([]);
     syncAddressBar(savedDocument?.record.slug ?? null);
   };
 
@@ -66,7 +75,7 @@ export function App() {
     api
       .getPedigree(initialSlug)
       .then((record) => {
-        if (cancelled) return;
+        if (cancelled || userTookOver.current) return;
         const loaded = fromApiPedigree(record.pedigree);
         loadDocument(loaded, record.pedigree.params, { record, pedigree: loaded });
       })
@@ -85,6 +94,7 @@ export function App() {
 
   const onSaved = (next: SavedDocument) => {
     setSaved(next);
+    setOpenErrors([]);
     syncAddressBar(next.record.slug);
   };
 
@@ -110,10 +120,15 @@ export function App() {
             ))}
           </div>
         )}
-        <SampleLibrary onLoad={(next, nextParams) => loadDocument(next, nextParams, null)} />
+        <SampleLibrary
+          onLoad={(next, nextParams) => {
+            userTookOver.current = true;
+            loadDocument(next, nextParams, null);
+          }}
+        />
         <PedigreeEditor
           pedigree={pedigree}
-          onChange={changePedigree}
+          onChange={editPedigree}
           selectedId={selectedId}
           onSelect={setSelectedId}
           highlight={highlight ?? undefined}

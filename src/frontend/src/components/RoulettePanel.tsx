@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, errorMessages } from "../api";
 import { toApiPedigree } from "../api/mapping";
 import { MAX_SEED, MODE_CODES, type AnalysisParams, type ModeCode, type RouletteResponse, type SimulatedChild } from "../api/types";
@@ -78,6 +78,18 @@ export function RoulettePanel({ pedigree, params, selectedId }: RoulettePanelPro
   const [spin, setSpin] = useState<Run | null>(null);
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  // Yedek zamanlayıcı: her yeni dönüşte ve dönüş bitince temizlenir, yoksa eski dönüşün
+  // zamanlayıcısı yenisini erken bitirir.
+  const spinTimer = useRef<number | null>(null);
+  const clearSpinTimer = () => {
+    if (spinTimer.current !== null) window.clearTimeout(spinTimer.current);
+    spinTimer.current = null;
+  };
+  const endSpin = () => {
+    clearSpinTimer();
+    setSpinning(false);
+  };
+  useEffect(() => clearSpinTimer, []);
   const [batch, setBatch] = useState<Run | null>(null);
 
   // Ekrandaki adlar (etiket ya da "II-3"); API anahtarları da kuşak/sıra etiketidir.
@@ -140,7 +152,8 @@ export function RoulettePanel({ pedigree, params, selectedId }: RoulettePanelPro
         // Çark önce yeni dilimlerle çizilsin, dönüş bir sonraki karede başlasın (geçiş görünür olur).
         requestAnimationFrame(() => requestAnimationFrame(() => setRotation(target)));
         // Geçiş bitiş olayı gelmezse (ör. sekme arka planda) sonuç yine de gösterilsin.
-        window.setTimeout(() => setSpinning(false), SPIN_FALLBACK_MS);
+        clearSpinTimer();
+        spinTimer.current = window.setTimeout(endSpin, SPIN_FALLBACK_MS);
       }
     } catch (err) {
       setErrors(err instanceof PedigreeCycleError ? [err.message] : errorMessages(err));
@@ -242,7 +255,7 @@ export function RoulettePanel({ pedigree, params, selectedId }: RoulettePanelPro
             expectedAffected={spin.response.expected_affected}
             rotation={rotation}
             spinning={spinning}
-            onSpinEnd={() => setSpinning(false)}
+            onSpinEnd={endSpin}
           />
           <div className="roulette-outcome" aria-live="polite">
             {spunChild ? (
