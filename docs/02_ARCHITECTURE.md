@@ -259,7 +259,11 @@ olarak kullanır; dosyaların güncelliğini `tests/unit/test_fixtures.py` denet
 
 Bu ailede etkilenmiş kız diğer beş modeli de elediği için AR'nin sonsalı 1'dir. Birden çok
 model tutarlıysa sonsallar onların arasında bölünür (ör. hipofosfatemik raşitizm örneğinde
-XLD ≈ 0.80, AD ≈ 0.20). `posterior`, `too_complex` modelde `null`'dır.
+XLD ≈ 0.80, AD ≈ 0.20). `posterior`, `too_complex` modelde `null`'dır; bu durumda kalan
+modellerin sonsalı yalnızca kendi aralarında bölündüğü için temkinle okunmalıdır.
+`best_mode` sonsalı en yüksek tutarlı modeldir; eşitlikte (ör. bütün fenotipler bilinmiyorsa
+hepsi 1/6) `AD, AR, XLD, XLR, YL, MT` sırasındaki ilk model seçilir, rulet de onu kullanır.
+Hiçbir model tutarlı değilse `null`'dır.
 `violations[].individual` çelişki tek bir bireye bağlanamadığında `null` olabilir.
 
 **`POST /api/risk`** — gövde `{"pedigree": {...}, "target": {...}}`. Hedef iki türlüdür:
