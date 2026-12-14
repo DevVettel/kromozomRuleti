@@ -27,7 +27,11 @@ describe("pickChartRules", () => {
       { selector: ".pedigree-node--selected .symbol", text: "SEÇİM" },
       { selector: ".pedigree-node:focus-visible .symbol", text: "ODAK" },
       { selector: ".mode-card", text: "ALAKASIZ" },
+      { selector: ".symbol__unknown", text: ".symbol__unknown { fill: gray; }" },
+      { selector: ".symbol-legend", text: "BENZER-AD" },
     ]);
+    expect(css).toContain(".symbol__unknown");
+    expect(css).not.toContain("BENZER-AD");
     expect(css).toContain(".symbol { stroke: #000; }");
     expect(css).toContain(".symbol--affected");
     expect(css).not.toMatch(/SEÇİM|ODAK|ALAKASIZ/);
@@ -41,11 +45,17 @@ describe("buildSvgDocument", () => {
     );
     const svg = buildSvgDocument(markup, ".symbol { stroke: #000; }", '"Segoe UI", sans-serif');
     expect(svg.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
-    expect(svg).toContain("<style>.symbol { stroke: #000; }</style>");
+    expect(svg).toContain("<style><![CDATA[.symbol { stroke: #000; }]]></style>");
     expect(svg).toContain("font-family: 'Segoe UI', sans-serif");
     expect(svg).toContain("II-1");
     expect(svg).not.toContain("pedigree-node--selected");
     expect(svg.trimEnd().endsWith("</svg>")).toBe(true);
+  });
+
+  it("etiketteki XML'de geçersiz kontrol karakterlerini atar ve CSS'teki ]]> dizisini korur", () => {
+    const svg = buildSvgDocument('<svg width="1"><text>A\u000BB</text></svg>', "a]]>b", "serif");
+    expect(svg).toContain("<text>AB</text>");
+    expect(svg).toContain("a]]]]><![CDATA[>b");
   });
 
   it("svg olmayan işaretlemeyi reddeder", () => {

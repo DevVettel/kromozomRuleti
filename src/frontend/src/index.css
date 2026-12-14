@@ -817,10 +817,9 @@ body {
   cursor: pointer;
 }
 
-.params summary h2 {
-  display: inline;
-  margin: 0;
-  font-size: 1.25rem;
+.params-toggle {
+  color: #0969da;
+  font-size: 0.9rem;
 }
 
 .params-summary {

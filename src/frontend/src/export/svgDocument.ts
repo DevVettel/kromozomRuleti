@@ -3,7 +3,7 @@
 // görünsün diye ilgili kurallar SVG'nin içine <style> olarak gömülür.
 
 /** Dışa aktarılan çizimde gereken sınıflar; seçim/odak/vurgu kuralları bilerek dışarıda. */
-const CHART_SELECTOR = /\.(pedigree-lines|symbol|generation-label|node-label|node-position)\b/;
+const CHART_SELECTOR = /\.(pedigree-lines|symbol(__unknown|--[a-z]+)?|generation-label|node-label|node-position)(?![\w-])/;
 const INTERACTIVE_SELECTOR = /:focus|:hover|--selected|--violation|--related|pedigree-node\b/;
 
 /** CSS kural metinlerinden çizime ait olanları seçer. */
@@ -14,7 +14,12 @@ export function pickChartRules(rules: readonly { selector: string; text: string 
     .join("\n");
 }
 
-const escapeCss = (css: string) => css.replace(/<\/style/gi, "<\\/style");
+/** CSS'i XML'de olduğu gibi taşımak için CDATA; içindeki "]]>" bölünerek korunur. */
+const cdata = (text: string) => `<![CDATA[${text.replaceAll("]]>", "]]]]><![CDATA[>")}]]>`;
+
+/** XML 1.0'da geçersiz kontrol karakterleri (ör. yapıştırılmış dikey sekme) belgeyi bozar. */
+// eslint-disable-next-line no-control-regex
+const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
 
 /**
  * React'in ürettiği `<svg ...>` işaretlemesini bağımsız bir SVG belgesine çevirir:
@@ -28,9 +33,9 @@ export function buildSvgDocument(markup: string, css: string, fontFamily: string
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `${head} style="font-family: ${font}">` +
-    `<style>${escapeCss(css)}</style>` +
+    `<style>${cdata(css)}</style>` +
     `<rect width="100%" height="100%" fill="#ffffff"/>` +
-    markup.slice(open + 1)
+    markup.slice(open + 1).replace(INVALID_XML_CHARS, "")
   );
 }
 
