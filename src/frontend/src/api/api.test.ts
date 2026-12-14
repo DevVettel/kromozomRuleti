@@ -157,6 +157,54 @@ describe("mock istemci ve fixture'lar", () => {
   });
 });
 
+describe("soyağacı kaydetme uçları", () => {
+  const request = { title: "Deneme", description: "", pedigree: DEMO_PEDIGREE };
+
+  it("kaydetmeyi POST, güncellemeyi PUT ile slug'lı yola gönderir", async () => {
+    const calls: { url: string; method: string | undefined; body: unknown }[] = [];
+    const client = createHttpClient(async (url, init) => {
+      calls.push({ url, method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : null });
+      return jsonResponse(init?.method === "POST" ? 201 : 200, {
+        slug: "abc/123",
+        ...request,
+        created_at: "2026-12-14T10:00:00Z",
+        updated_at: "2026-12-14T10:00:00Z",
+      });
+    });
+    const saved = await client.savePedigree(request);
+    await client.updatePedigree(saved.slug, request);
+    await client.getPedigree(saved.slug);
+    expect(calls.map((c) => [c.method ?? "GET", c.url])).toEqual([
+      ["POST", "/api/pedigrees"],
+      ["PUT", "/api/pedigrees/abc%2F123"],
+      ["GET", "/api/pedigrees/abc%2F123"],
+    ]);
+    expect(calls[0]?.body).toEqual(request);
+  });
+
+  it("veritabanı yoksa 503 database_unavailable mesajını taşır", async () => {
+    const client = createHttpClient(async () =>
+      jsonResponse(503, {
+        error: { code: "database_unavailable", message: "Veritabanına şu an ulaşılamıyor.", details: {} },
+      }),
+    );
+    await expect(client.savePedigree(request)).rejects.toMatchObject({
+      status: 503,
+      code: "database_unavailable",
+      message: "Veritabanına şu an ulaşılamıyor.",
+    });
+  });
+
+  it("mock istemci kaydı saklar, günceller; bilinmeyen slug 404 verir", async () => {
+    const mock = createMockClient(0);
+    const saved = await mock.savePedigree(request);
+    const updated = await mock.updatePedigree(saved.slug, { ...request, title: "Yeni" });
+    expect(updated.created_at).toBe(saved.created_at);
+    await expect(mock.getPedigree(saved.slug)).resolves.toMatchObject({ title: "Yeni" });
+    await expect(mock.getPedigree("yok")).rejects.toMatchObject({ status: 404 });
+  });
+});
+
 describe("keysToIds", () => {
   it("ihlal anahtarlarını editör kimliklerine çevirir, bilinmeyeni atlar", () => {
     const { keyToId } = toApiPedigree(family());

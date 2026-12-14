@@ -10,7 +10,7 @@ import {
   SAMPLE_DETAIL,
   SAMPLE_LIST,
 } from "./fixtures";
-import type { Sample } from "./types";
+import type { Sample, SavePedigreeRequest, StoredPedigree } from "./types";
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -23,6 +23,18 @@ function mockSample(id: string): Sample | undefined {
 }
 
 export function createMockClient(latencyMs = 300): ApiClient {
+  // Kayıtlar yalnızca bu sekmenin belleğinde yaşar; sayfa yenilenince kaybolur.
+  const stored = new Map<string, StoredPedigree>();
+  let nextSlug = 1;
+  const notFound = (slug: string) =>
+    new ApiError(404, "not_found", `'${slug}' bağlantılı soyağacı bulunamadı.`);
+  const store = (slug: string, req: SavePedigreeRequest, createdAt?: string): StoredPedigree => {
+    const now = new Date().toISOString();
+    const record = { slug, ...req, created_at: createdAt ?? now, updated_at: now };
+    stored.set(slug, record);
+    return record;
+  };
+
   return {
     async health() {
       await delay(latencyMs);
@@ -46,6 +58,22 @@ export function createMockClient(latencyMs = 300): ApiClient {
       const sample = mockSample(id);
       if (!sample) throw new ApiError(404, "not_found", `'${id}' kimlikli örnek bulunamadı.`);
       return sample;
+    },
+    async savePedigree(req) {
+      await delay(latencyMs);
+      return store(`mock${String(nextSlug++).padStart(8, "0")}`, req);
+    },
+    async getPedigree(slug) {
+      await delay(latencyMs);
+      const record = stored.get(slug);
+      if (!record) throw notFound(slug);
+      return record;
+    },
+    async updatePedigree(slug, req) {
+      await delay(latencyMs);
+      const record = stored.get(slug);
+      if (!record) throw notFound(slug);
+      return store(slug, req, record.created_at);
     },
   };
 }
