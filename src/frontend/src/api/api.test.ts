@@ -5,6 +5,7 @@ import { ApiError, createHttpClient, structuralMessages } from "./client";
 import {
   DEMO_ANALYZE_RESPONSE,
   DEMO_PEDIGREE,
+  DEMO_ROULETTE,
   ERROR_422_STRUCTURAL,
   SAMPLE_DETAIL,
   SAMPLE_LIST,
@@ -202,6 +203,40 @@ describe("soyağacı kaydetme uçları", () => {
     expect(updated.created_at).toBe(saved.created_at);
     await expect(mock.getPedigree(saved.slug)).resolves.toMatchObject({ title: "Yeni" });
     await expect(mock.getPedigree("yok")).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("rulet", () => {
+  it("ruleti seçilen çift ve seed'le POST eder", async () => {
+    let body: unknown = null;
+    let url = "";
+    const client = createHttpClient(async (u, init) => {
+      url = u;
+      body = JSON.parse(String(init?.body));
+      return jsonResponse(200, DEMO_ROULETTE);
+    });
+    const result = await client.roulette({ pedigree: DEMO_PEDIGREE, father: "I-1", mother: "I-2", n: 20, seed: 42 });
+    expect(url).toBe("/api/roulette");
+    expect(body).toMatchObject({ father: "I-1", mother: "I-2", n: 20, seed: 42 });
+    expect(result.children).toHaveLength(20);
+  });
+
+  it("örnek yanıtta kümülatif oran ve etkilenen sayısı tutarlı", () => {
+    let affected = 0;
+    DEMO_ROULETTE.children.forEach((child, i) => {
+      if (child.affected) affected += 1;
+      expect(child.affected_ratio).toBeCloseTo(affected / (i + 1), 9);
+    });
+    expect(DEMO_ROULETTE.affected_count).toBe(affected);
+  });
+
+  it("mock istemci istenen sayıda çocuk üretir ve seed'i yansıtır", async () => {
+    const mock = createMockClient(0);
+    const result = await mock.roulette({ pedigree: DEMO_PEDIGREE, father: "I-1", mother: "I-2", n: 100, seed: 7 });
+    expect(result.children).toHaveLength(100);
+    expect(result.n).toBe(100);
+    expect(result.seed).toBe(7);
+    expect(result.children.at(-1)?.affected_ratio).toBeCloseTo(result.affected_count / 100, 9);
   });
 });
 

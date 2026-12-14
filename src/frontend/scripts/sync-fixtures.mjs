@@ -13,6 +13,8 @@ export const FIXTURES = [
   "sample_detail_response.json",
   "error_422_structural.json",
   "error_404_not_found.json",
+  "roulette_request.json",
+  "roulette_response.json",
 ];
 
 const source = new URL("../../../tests/fixtures/", import.meta.url);

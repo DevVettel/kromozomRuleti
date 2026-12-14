@@ -7,6 +7,7 @@ import {
   DEMO_CHILD_RISK,
   DEMO_INDIVIDUAL_RISK,
   DEMO_PEDIGREE,
+  DEMO_ROULETTE,
   SAMPLE_DETAIL,
   SAMPLE_LIST,
 } from "./fixtures";
@@ -48,6 +49,26 @@ export function createMockClient(latencyMs = 300): ApiClient {
       await delay(latencyMs);
       const base = target.type === "individual" ? DEMO_INDIVIDUAL_RISK : DEMO_CHILD_RISK;
       return { ...base, target, params: pedigree.params };
+    },
+    async roulette({ pedigree, father, mother, n, seed }) {
+      await delay(latencyMs);
+      // Örnek yanıttaki çocuklar n'e kadar tekrarlanır; oranlar yeniden toplanır. Gerçek örnekleme değildir.
+      let affected = 0;
+      const children = Array.from({ length: n }, (_, i) => {
+        const child = DEMO_ROULETTE.children[i % DEMO_ROULETTE.children.length]!;
+        if (child.affected) affected += 1;
+        return { ...child, affected_ratio: affected / (i + 1) };
+      });
+      return {
+        ...DEMO_ROULETTE,
+        father: { ...DEMO_ROULETTE.father, key: father },
+        mother: { ...DEMO_ROULETTE.mother, key: mother },
+        children,
+        affected_count: affected,
+        n,
+        seed: seed ?? DEMO_ROULETTE.seed,
+        params: pedigree.params,
+      };
     },
     async listSamples() {
       await delay(latencyMs);

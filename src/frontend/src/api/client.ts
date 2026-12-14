@@ -5,6 +5,8 @@ import type {
   HealthResponse,
   RiskRequest,
   RiskResponse,
+  RouletteRequest,
+  RouletteResponse,
   Sample,
   SampleListResponse,
   SampleSummary,
@@ -17,6 +19,7 @@ export interface ApiClient {
   health(): Promise<HealthResponse>;
   analyze(pedigree: ApiPedigree): Promise<AnalyzeResponse>;
   risk(request: RiskRequest): Promise<RiskResponse>;
+  roulette(request: RouletteRequest): Promise<RouletteResponse>;
   listSamples(): Promise<readonly SampleSummary[]>;
   getSample(id: string): Promise<Sample>;
   savePedigree(request: SavePedigreeRequest): Promise<StoredPedigree>;
@@ -103,6 +106,7 @@ export function createHttpClient(fetchFn: FetchFn = (i, init) => fetch(i, init),
     health: () => request<HealthResponse>("/health"),
     analyze: (pedigree) => post<AnalyzeResponse>("/api/analyze", pedigree),
     risk: (req) => post<RiskResponse>("/api/risk", req),
+    roulette: (req) => post<RouletteResponse>("/api/roulette", req),
     listSamples: async () => (await request<SampleListResponse>("/api/samples")).samples,
     getSample: (id) => request<Sample>(`/api/samples/${encodeURIComponent(id)}`),
     savePedigree: (req) => post<StoredPedigree>("/api/pedigrees", req),

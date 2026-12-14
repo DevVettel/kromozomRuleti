@@ -11,6 +11,7 @@ import error404 from "./fixtures/error_404_not_found.json";
 import error422 from "./fixtures/error_422_structural.json";
 import riskChild from "./fixtures/risk_response_child.json";
 import riskIndividual from "./fixtures/risk_response_individual.json";
+import roulette from "./fixtures/roulette_response.json";
 import sampleDetail from "./fixtures/sample_detail_response.json";
 import samples from "./fixtures/samples_response.json";
 import type {
@@ -18,6 +19,7 @@ import type {
   ApiErrorBody,
   ApiPedigree,
   RiskResponse,
+  RouletteResponse,
   Sample,
   SampleListResponse,
 } from "./types";
@@ -29,6 +31,8 @@ export const DEMO_ANALYZE_RESPONSE = analyzeResponse as AnalyzeResponse;
 export const DEMO_INDIVIDUAL_RISK = riskIndividual as RiskResponse;
 /** Kistik fibrozis örneğinde I-1 × I-2'nin sonraki çocuğu (AR: %25). */
 export const DEMO_CHILD_RISK = riskChild as RiskResponse;
+/** Kistik fibrozis örneğinde I-1 × I-2'den 20 çocuk, seed 42. */
+export const DEMO_ROULETTE = roulette as RouletteResponse;
 export const SAMPLE_LIST = samples as SampleListResponse;
 /** Hemofili A örneğinin ayrıntısı. JSON dizisi ikili (tuple) sayılmadığı için `unknown` üzerinden. */
 export const SAMPLE_DETAIL = sampleDetail as unknown as Sample;

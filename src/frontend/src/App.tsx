@@ -5,6 +5,7 @@ import { AnalysisPanel } from "./components/AnalysisPanel";
 import type { ChartHighlight } from "./components/PedigreeChart";
 import { PedigreeEditor } from "./components/PedigreeEditor";
 import { RiskPanel } from "./components/RiskPanel";
+import { RoulettePanel } from "./components/RoulettePanel";
 import { SampleLibrary } from "./components/SampleLibrary";
 import { SavePanel, type SavedDocument } from "./components/SavePanel";
 import { ServerStatusBanner } from "./components/ServerStatusBanner";
@@ -126,6 +127,7 @@ export function App() {
         />
         <AnalysisPanel key={`analysis-${documentId}`} pedigree={pedigree} onHighlight={setHighlight} />
         <RiskPanel key={`risk-${documentId}`} pedigree={pedigree} selectedId={selectedId} />
+        <RoulettePanel key={`roulette-${documentId}`} pedigree={pedigree} selectedId={selectedId} />
         <SavePanel key={`save-${documentId}`} pedigree={pedigree} saved={saved} onSaved={onSaved} />
       </main>
     </>
