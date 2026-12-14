@@ -134,6 +134,54 @@ export interface Sample extends SampleSummary {
   readonly risk_parents: readonly [string, string];
 }
 
+// ---- POST /api/roulette ----
+
+export const MAX_ROULETTE_CHILDREN = 10_000;
+/** Seed JavaScript'in güvenli tam sayı aralığında kalsın diye backend 31 bitle sınırlar. */
+export const MAX_SEED = 2 ** 31 - 1;
+
+export interface RouletteRequest {
+  readonly pedigree: ApiPedigree;
+  readonly father: string;
+  readonly mother: string;
+  /** Verilmezse sonsalı en yüksek tutarlı model kullanılır. */
+  readonly mode?: ModeCode;
+  /** 1–10.000 */
+  readonly n: number;
+  /** Verilmezse sunucu üretir ve yanıtta döner. */
+  readonly seed?: number;
+}
+
+export interface DrawnParent {
+  readonly key: string;
+  readonly genotype: string;
+  readonly display: string;
+}
+
+export interface SimulatedChild {
+  readonly sex: "M" | "F";
+  readonly genotype: string;
+  readonly display: string;
+  readonly affected: boolean;
+  /** Bu çocuk dahil o ana kadarki gözlenen etkilenme oranı, [0, 1]. */
+  readonly affected_ratio: number;
+}
+
+export interface RouletteResponse {
+  readonly mode: ModeCode;
+  /** Ebeveyn genotipleri sonsaldan bir kez çekilir; tüm kardeşler bu çiftten üretilir. */
+  readonly father: DrawnParent;
+  readonly mother: DrawnParent;
+  /** Çekilen çift için bir çocuğun etkilenme olasılığı, [0, 1]. */
+  readonly expected_affected: number;
+  readonly affected_count: number;
+  readonly children: readonly SimulatedChild[];
+  readonly seed: number;
+  readonly n: number;
+  readonly params: AnalysisParams;
+  readonly elapsed_ms: number;
+}
+
 // ---- /api/pedigrees ----
 
 /** POST ve PUT gövdesi. `title` 1–80, `description` en çok 500 karakter. */
