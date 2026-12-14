@@ -6,6 +6,7 @@ import type {
   RiskRequest,
   RiskResponse,
   Sample,
+  SampleListResponse,
   SampleSummary,
 } from "./types";
 
@@ -97,7 +98,7 @@ export function createHttpClient(fetchFn: FetchFn = (i, init) => fetch(i, init),
     health: () => request<HealthResponse>("/health"),
     analyze: (pedigree) => post<AnalyzeResponse>("/api/analyze", pedigree),
     risk: (req) => post<RiskResponse>("/api/risk", req),
-    listSamples: () => request<readonly SampleSummary[]>("/api/samples"),
+    listSamples: async () => (await request<SampleListResponse>("/api/samples")).samples,
     getSample: (id) => request<Sample>(`/api/samples/${encodeURIComponent(id)}`),
   };
 }

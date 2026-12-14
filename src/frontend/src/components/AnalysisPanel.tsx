@@ -43,7 +43,7 @@ function ModeCard({
         </span>
       </header>
       <h3 className="mode-card__name">{MODE_NAMES[result.mode]}</h3>
-      {result.status === "consistent" && (
+      {result.status === "consistent" && result.posterior !== null && (
         <p className="mode-card__posterior">
           <strong>{formatPercent(result.posterior)}</strong> sonsal olasılık
           {isBest && <span className="best-tag">En olası</span>}
@@ -111,7 +111,7 @@ export function AnalysisPanel({ pedigree, onHighlight }: AnalysisPanelProps) {
     }
     setSelectedViolation(id);
     onHighlight({
-      primary: keysToIds([violation.individual], run.keyToId),
+      primary: violation.individual === null ? [] : keysToIds([violation.individual], run.keyToId),
       related: keysToIds(violation.related, run.keyToId),
     });
   };

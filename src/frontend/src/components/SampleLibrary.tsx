@@ -59,7 +59,7 @@ export function SampleLibrary({ onLoad }: SampleLibraryProps) {
               <option value="">Bir örnek seçin…</option>
               {samples.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.title} ({s.mode})
+                  {s.title} ({s.expected_mode})
                 </option>
               ))}
             </select>
@@ -71,7 +71,7 @@ export function SampleLibrary({ onLoad }: SampleLibraryProps) {
       )}
       {chosen && (
         <p className="panel-hint">
-          <strong>{MODE_NAMES[chosen.mode]}</strong> — {chosen.description} Yüklenen örnek mevcut
+          <strong>{MODE_NAMES[chosen.expected_mode]}</strong> — {chosen.description} Yüklenen örnek mevcut
           soyağacının yerine geçer.
         </p>
       )}
