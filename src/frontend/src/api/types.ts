@@ -134,6 +134,29 @@ export interface Sample extends SampleSummary {
   readonly risk_parents: readonly [string, string];
 }
 
+// ---- /api/pedigrees ----
+
+/** POST ve PUT gövdesi. `title` 1–80, `description` en çok 500 karakter. */
+export interface SavePedigreeRequest {
+  readonly title: string;
+  readonly description: string;
+  readonly pedigree: ApiPedigree;
+}
+
+export const MAX_TITLE_LENGTH = 80;
+export const MAX_DESCRIPTION_LENGTH = 500;
+
+/** Kaydın kendisi; `slug` paylaşım bağlantısının tek anahtarıdır. */
+export interface StoredPedigree {
+  readonly slug: string;
+  readonly title: string;
+  readonly description: string;
+  readonly pedigree: ApiPedigree;
+  /** ISO-8601 zaman damgaları. */
+  readonly created_at: string;
+  readonly updated_at: string;
+}
+
 // ---- GET /health ----
 
 export interface HealthResponse {
