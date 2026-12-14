@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { addChild, addFounder, addSpouse } from "../pedigree/editor";
 import { EMPTY_PEDIGREE, type Pedigree } from "../pedigree/types";
 import { ApiError, createHttpClient, structuralMessages } from "./client";
-import { DEMO_AR_SAMPLE, DEMO_ANALYZE_RESPONSE, SAMPLES } from "./fixtures";
+import {
+  DEMO_ANALYZE_RESPONSE,
+  DEMO_PEDIGREE,
+  ERROR_422_STRUCTURAL,
+  SAMPLE_DETAIL,
+  SAMPLE_LIST,
+} from "./fixtures";
 import { fromApiPedigree, keysToIds, toApiPedigree } from "./mapping";
 import { createMockClient } from "./mock";
 import { DEFAULT_PARAMS, MODE_CODES } from "./types";
@@ -52,11 +58,9 @@ describe("toApiPedigree", () => {
 
 describe("fromApiPedigree", () => {
   it("örnek soyağacını editör modeline çevirir ve gidiş-dönüşte anahtarlar korunur", () => {
-    const pedigree = fromApiPedigree(DEMO_AR_SAMPLE.pedigree);
-    expect(pedigree.individuals.map((i) => i.id)).toEqual(["I-1", "I-2", "II-1"]);
-    expect(toApiPedigree(pedigree).pedigree.individuals).toEqual(
-      DEMO_AR_SAMPLE.pedigree.individuals,
-    );
+    const pedigree = fromApiPedigree(DEMO_PEDIGREE);
+    expect(pedigree.individuals.map((i) => i.id)).toEqual(["I-1", "I-2", "II-1", "II-2", "II-3"]);
+    expect(toApiPedigree(pedigree).pedigree.individuals).toEqual(DEMO_PEDIGREE.individuals);
   });
 });
 
@@ -67,29 +71,22 @@ describe("createHttpClient", () => {
       calls.push({ url, init });
       return jsonResponse(200, DEMO_ANALYZE_RESPONSE);
     });
-    const result = await client.analyze(DEMO_AR_SAMPLE.pedigree);
+    const result = await client.analyze(DEMO_PEDIGREE);
     expect(result.best_mode).toBe("AR");
     expect(calls[0]?.url).toBe("/api/analyze");
     expect(calls[0]?.init?.method).toBe("POST");
-    expect(JSON.parse(String(calls[0]?.init?.body))).toEqual(DEMO_AR_SAMPLE.pedigree);
+    expect(JSON.parse(String(calls[0]?.init?.body))).toEqual(DEMO_PEDIGREE);
   });
 
   it("ortak hata gövdesini ApiError'a çevirir (422 yapısal hata)", async () => {
-    const client = createHttpClient(async () =>
-      jsonResponse(422, {
-        error: {
-          code: "structural_error",
-          message: "Soyağacı yapısal olarak geçersiz.",
-          details: { issues: [{ code: "cycle", message: "I-1 kendi kendisinin atası.", individuals: ["I-1"] }] },
-        },
-      }),
-    );
-    const error = await client.analyze(DEMO_AR_SAMPLE.pedigree).catch((e: unknown) => e);
+    const client = createHttpClient(async () => jsonResponse(422, ERROR_422_STRUCTURAL));
+    const error = await client.analyze(DEMO_PEDIGREE).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     if (!(error instanceof ApiError)) return;
     expect(error.status).toBe(422);
-    expect(error.code).toBe("structural_error");
-    expect(structuralMessages(error)).toEqual(["I-1 kendi kendisinin atası."]);
+    expect(error.code).toBe("invalid_pedigree");
+    expect(structuralMessages(error)).toHaveLength(1);
+    expect(structuralMessages(error)[0]).toContain("döngü");
   });
 
   it("standart dışı hata gövdesinde genel bir mesaj verir", async () => {
@@ -104,11 +101,17 @@ describe("createHttpClient", () => {
     await expect(client.listSamples()).rejects.toMatchObject({ status: 0, code: "network_error" });
   });
 
+  it("örnek listesini {samples} sarmalından çıkarır", async () => {
+    const client = createHttpClient(async () => jsonResponse(200, SAMPLE_LIST));
+    const list = await client.listSamples();
+    expect(list).toEqual(SAMPLE_LIST.samples);
+  });
+
   it("örnek kimliğini URL'de kodlar", async () => {
     let seen = "";
     const client = createHttpClient(async (url) => {
       seen = url;
-      return jsonResponse(200, DEMO_AR_SAMPLE);
+      return jsonResponse(200, SAMPLE_DETAIL);
     });
     await client.getSample("a/b");
     expect(seen).toBe("/api/samples/a%2Fb");
@@ -119,7 +122,7 @@ describe("mock istemci ve fixture'lar", () => {
   const mock = createMockClient(0);
 
   it("analizde altı modelin hepsini zorunlu status alanıyla döner", async () => {
-    const result = await mock.analyze(DEMO_AR_SAMPLE.pedigree);
+    const result = await mock.analyze(DEMO_PEDIGREE);
     expect(result.modes.map((m) => m.mode)).toEqual([...MODE_CODES]);
     for (const mode of result.modes) {
       expect(["consistent", "inconsistent", "too_complex"]).toContain(mode.status);
@@ -128,30 +131,29 @@ describe("mock istemci ve fixture'lar", () => {
   });
 
   it("tutarlı modellerin sonsalları toplamı 1'dir", () => {
-    const total = DEMO_ANALYZE_RESPONSE.modes.reduce((s, m) => s + m.posterior, 0);
+    const total = DEMO_ANALYZE_RESPONSE.modes.reduce((s, m) => s + (m.posterior ?? 0), 0);
     expect(total).toBeCloseTo(1, 9);
   });
 
   it("demo vakasında AD imkânsız ve gerekçe etkilenmiş kızı gösterir", () => {
     const ad = DEMO_ANALYZE_RESPONSE.modes.find((m) => m.mode === "AD");
     expect(ad?.status).toBe("inconsistent");
-    expect(ad?.violations[0]).toMatchObject({ individual: "II-1", related: ["I-1", "I-2"] });
+    expect(ad?.violations[0]).toMatchObject({ individual: "II-2", related: ["I-1", "I-2"] });
   });
 
   it("örnek listesi ve tekil örnek tutarlıdır; olmayan örnek 404 verir", async () => {
     const list = await mock.listSamples();
-    expect(list.map((s) => s.id)).toEqual(SAMPLES.map((s) => s.id));
+    expect(list.map((s) => s.id)).toEqual(SAMPLE_LIST.samples.map((s) => s.id));
+    await expect(mock.getSample(SAMPLE_DETAIL.id)).resolves.toMatchObject({ id: SAMPLE_DETAIL.id });
     await expect(mock.getSample("yok")).rejects.toMatchObject({ status: 404 });
   });
 
   it("varsayımsal çocuk riski AR'de 1/4'tür", async () => {
-    const result = await mock.risk({
-      pedigree: DEMO_AR_SAMPLE.pedigree,
-      target: { kind: "child", father: "I-1", mother: "I-2" },
-    });
-    expect(result.kind).toBe("child");
-    if (result.kind !== "child") return;
-    expect(result.son.averaged.affected).toBeCloseTo(0.25, 9);
+    const target = { type: "child", father: "I-1", mother: "I-2" } as const;
+    const result = await mock.risk({ pedigree: DEMO_PEDIGREE, target });
+    expect(result.target).toEqual(target);
+    expect(result.average?.son?.affected).toBeCloseTo(0.25, 9);
+    expect(result.average?.daughter?.affected).toBeCloseTo(0.25, 9);
   });
 });
 

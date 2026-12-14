@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, errorMessages } from "../api";
 import { toApiPedigree } from "../api/mapping";
-import type { RiskBreakdown, RiskResponse, RiskTarget } from "../api/types";
+import type { EstimateSlot, RiskResponse, RiskTarget } from "../api/types";
 import { formatPercent } from "../format";
 import { PedigreeCycleError, layoutPedigree } from "../layout/layout";
 import { partnersOf } from "../pedigree/editor";
@@ -20,8 +20,21 @@ interface RiskPanelProps {
   readonly selectedId: string | null;
 }
 
-function RiskTable({ breakdown, caption }: { breakdown: RiskBreakdown; caption: string }) {
-  const rows = breakdown.by_mode.filter((m) => m.risk !== null);
+function RiskTable({
+  response,
+  slot,
+  caption,
+}: {
+  response: RiskResponse;
+  slot: EstimateSlot;
+  caption: string;
+}) {
+  // Yalnızca tutarlı modeller tahmin taşır; tutarsız modeller tabloda yer almaz.
+  const rows = response.modes.flatMap((m) => {
+    const estimate = m.estimates?.[slot];
+    return estimate ? [{ mode: m.mode, posterior: m.posterior, estimate }] : [];
+  });
+  const average = response.average?.[slot] ?? null;
   return (
     <table className="risk-table">
       <caption>{caption}</caption>
@@ -39,9 +52,9 @@ function RiskTable({ breakdown, caption }: { breakdown: RiskBreakdown; caption: 
             <th scope="row">
               {m.mode} <span className="risk-table__mode">{MODE_NAMES[m.mode]}</span>
             </th>
-            <td>{formatPercent(m.posterior)}</td>
-            <td>{m.risk ? formatPercent(m.risk.affected) : "—"}</td>
-            <td>{m.risk ? formatPercent(m.risk.carrier) : "—"}</td>
+            <td>{m.posterior === null ? "—" : formatPercent(m.posterior)}</td>
+            <td>{formatPercent(m.estimate.affected)}</td>
+            <td>{formatPercent(m.estimate.carrier)}</td>
           </tr>
         ))}
       </tbody>
@@ -51,10 +64,10 @@ function RiskTable({ breakdown, caption }: { breakdown: RiskBreakdown; caption: 
             Model ortalaması
           </th>
           <td>
-            <strong>{formatPercent(breakdown.averaged.affected)}</strong>
+            <strong>{average ? formatPercent(average.affected) : "—"}</strong>
           </td>
           <td>
-            <strong>{formatPercent(breakdown.averaged.carrier)}</strong>
+            <strong>{average ? formatPercent(average.carrier) : "—"}</strong>
           </td>
         </tr>
       </tfoot>
@@ -134,7 +147,7 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
                 disabled={loading}
                 onClick={() =>
                   void calculate(
-                    (m) => ({ kind: "individual", key: keyOf(m, selected.id) }),
+                    (m) => ({ type: "individual", key: keyOf(m, selected.id) }),
                     `${nameOf(selected.id)} için risk`,
                   )
                 }
@@ -183,7 +196,7 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
             onClick={() => {
               if (!father || !mother) return;
               void calculate(
-                (m) => ({ kind: "child", father: keyOf(m, father.id), mother: keyOf(m, mother.id) }),
+                (m) => ({ type: "child", father: keyOf(m, father.id), mother: keyOf(m, mother.id) }),
                 `${nameOf(father.id)} × ${nameOf(mother.id)} çiftinin bir sonraki çocuğu`,
               );
             }}
@@ -211,12 +224,17 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
             </p>
           )}
           <h3>{run.title}</h3>
-          {run.response.kind === "individual" ? (
-            <RiskTable breakdown={run.response} caption="Tutarlı modellere göre risk" />
+          {run.response.average === null && (
+            <p className="panel-hint">
+              Hiçbir kalıtım modeli bu soyağacıyla tutarlı değil; risk hesaplanamadı.
+            </p>
+          )}
+          {run.response.target.type === "individual" ? (
+            <RiskTable response={run.response} slot="individual" caption="Tutarlı modellere göre risk" />
           ) : (
             <div className="risk-children">
-              <RiskTable breakdown={run.response.son} caption="Oğul" />
-              <RiskTable breakdown={run.response.daughter} caption="Kız" />
+              <RiskTable response={run.response} slot="son" caption="Oğul" />
+              <RiskTable response={run.response} slot="daughter" caption="Kız" />
             </div>
           )}
           <p className="panel-hint">
