@@ -80,3 +80,25 @@ def large_family() -> Pedigree:
         children(couple(key, sex, f"E3-{i + 1}"), "IV", fourth_start, count)
         fourth_start += count
     return pedigree(*people)
+
+
+def wide_family(penetrance: float = 0.8) -> Pedigree:
+    """Üç kuşaklı, 32 bireylik geniş bir aile: altı evli çocuk, dışarıdan altı eş.
+
+    Eksik penetransta kısıt yayılımı kümeleri pek daraltmaz; dışarıdan evlenen eşler sıranın
+    başına yığılırsa sayım `max_states`'i aşar (#28).
+    """
+    people = [person("I-1", "M", "unaffected"), person("I-2", "F", "unaffected")]
+    for i in range(1, 7):
+        blood_sex, spouse_sex = ("M", "F") if i % 2 else ("F", "M")
+        blood, spouse = f"II-{2 * i - 1}", f"II-{2 * i}"
+        people.append(person(blood, blood_sex, "unaffected", father="I-1", mother="I-2"))
+        people.append(person(spouse, spouse_sex, "unaffected"))
+        father, mother = (blood, spouse) if blood_sex == "M" else (spouse, blood)
+        for j in range(1, 4):
+            key = f"III-{3 * (i - 1) + j}"
+            phenotype = "affected" if key == "III-5" else "unaffected"
+            people.append(
+                person(key, "M" if j % 2 else "F", phenotype, father=father, mother=mother)
+            )
+    return pedigree(*people, params=AnalysisParams(penetrance=penetrance))

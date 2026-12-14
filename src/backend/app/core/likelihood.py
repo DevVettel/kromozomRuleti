@@ -234,8 +234,18 @@ def _parents_first(pedigree: Pedigree, kept: set[str]) -> list[str]:
         placed.add(key)
         order.append(key)
 
+    has_kept_child = {
+        parent
+        for key in kept
+        for parent in (people[key].father, people[key].mother)
+        if parent is not None
+    }
     index = {person.key: i for i, person in enumerate(pedigree.individuals)}
     for key in sorted(kept, key=lambda k: (generation(k), index[k])):
+        # Çocuklu kurucuyu burada atamak, hepsini sıranın başına yığar ve sınırı kurucu
+        # sayısı kadar uzatır; onu ilk çocuğu `place` ile çekecek.
+        if generation(key) == 0 and key in has_kept_child:
+            continue
         place(key)
     return order
 

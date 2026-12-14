@@ -9,7 +9,7 @@ from app.core.constraints import propagate
 from app.core.likelihood import TooComplexError, compute
 from app.core.models import AnalysisParams, Individual, Pedigree, Phenotype, Sex
 from app.core.modes import MODES, InheritanceModel, Mode
-from helpers import large_family, pedigree, person
+from helpers import large_family, pedigree, person, wide_family
 
 ALL_MODES = list(Mode)
 
@@ -183,4 +183,19 @@ def test_forty_person_family_stays_well_under_the_state_limit() -> None:
         result = compute(family, model, constraints.domains)
         assert result.likelihood > 0
         assert not math.isnan(result.likelihood)
+        assert result.states < 20_000, mode
+
+
+def test_married_in_founders_do_not_widen_the_frontier() -> None:
+    # Eksik penetransta kümeler daralmaz; dışarıdan evlenen altı eş sıranın başına
+    # yığıldığında AD ve AR 200.000 durumu aşıp `too_complex` oluyordu (#28).
+    family = wide_family(penetrance=0.8)
+
+    for mode in Mode:
+        model = MODES[mode]
+        constraints = propagate(family, model)
+        if not constraints.consistent:
+            continue
+        result = compute(family, model, constraints.domains)
+        assert result.likelihood > 0
         assert result.states < 20_000, mode
