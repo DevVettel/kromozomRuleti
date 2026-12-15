@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, errorMessages } from "../api";
 import { toApiPedigree } from "../api/mapping";
-import type { EstimateSlot, RiskResponse, RiskTarget } from "../api/types";
+import type { AnalysisParams, EstimateSlot, RiskResponse, RiskTarget } from "../api/types";
 import { formatPercent } from "../format";
 import { PedigreeCycleError, layoutPedigree } from "../layout/layout";
 import { partnersOf } from "../pedigree/editor";
@@ -11,12 +11,14 @@ import { MODE_NAMES } from "./modeNames";
 
 interface RiskRun {
   readonly pedigree: Pedigree;
+  readonly params: AnalysisParams;
   readonly response: RiskResponse;
   readonly title: string;
 }
 
 interface RiskPanelProps {
   readonly pedigree: Pedigree;
+  readonly params: AnalysisParams;
   readonly selectedId: string | null;
 }
 
@@ -75,7 +77,7 @@ function RiskTable({
   );
 }
 
-export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
+export function RiskPanel({ pedigree, params, selectedId }: RiskPanelProps) {
   const [run, setRun] = useState<RiskRun | null>(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -111,15 +113,15 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
   const father = byId(chosenFather)?.sex === "M" ? byId(chosenFather) : defaultFather;
   const mother = byId(chosenMother)?.sex === "F" ? byId(chosenMother) : defaultMother;
 
-  const stale = run !== null && run.pedigree !== pedigree;
+  const stale = run !== null && (run.pedigree !== pedigree || run.params !== params);
 
   const calculate = async (target: (idToKey: ReadonlyMap<string, string>) => RiskTarget, title: string) => {
     setLoading(true);
     setErrors([]);
     try {
-      const { pedigree: request, idToKey } = toApiPedigree(pedigree);
+      const { pedigree: request, idToKey } = toApiPedigree(pedigree, params);
       const response = await api.risk({ pedigree: request, target: target(idToKey) });
-      setRun({ pedigree, response, title });
+      setRun({ pedigree, params, response, title });
     } catch (err) {
       setRun(null);
       setErrors(err instanceof PedigreeCycleError ? [err.message] : errorMessages(err));

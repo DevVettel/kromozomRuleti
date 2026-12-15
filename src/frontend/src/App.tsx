@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { api, errorMessages } from "./api";
 import { fromApiPedigree } from "./api/mapping";
+import { DEFAULT_PARAMS, type AnalysisParams } from "./api/types";
 import { AnalysisPanel } from "./components/AnalysisPanel";
 import type { ChartHighlight } from "./components/PedigreeChart";
+import { ParamsPanel } from "./components/ParamsPanel";
 import { PedigreeEditor } from "./components/PedigreeEditor";
 import { RiskPanel } from "./components/RiskPanel";
 import { RoulettePanel } from "./components/RoulettePanel";
@@ -28,6 +30,7 @@ function syncAddressBar(slug: string | null) {
 
 export function App() {
   const [pedigree, setPedigree] = useState<Pedigree>(EMPTY_PEDIGREE);
+  const [params, setParams] = useState<AnalysisParams>(DEFAULT_PARAMS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<ChartHighlight | null>(null);
   // Yeni belge yüklenince artar: paneller sıfırdan başlar (eski seçim ve sonuçlar kalmaz).
@@ -51,8 +54,13 @@ export function App() {
     setHighlight(null);
   };
 
-  const loadDocument = (next: Pedigree, savedDocument: SavedDocument | null) => {
+  const loadDocument = (
+    next: Pedigree,
+    nextParams: AnalysisParams,
+    savedDocument: SavedDocument | null,
+  ) => {
     changePedigree(next);
+    setParams(nextParams);
     setSelectedId(null);
     setSaved(savedDocument);
     setDocumentId((d) => d + 1);
@@ -69,7 +77,7 @@ export function App() {
       .then((record) => {
         if (cancelled || userTookOver.current) return;
         const loaded = fromApiPedigree(record.pedigree);
-        loadDocument(loaded, { record, pedigree: loaded });
+        loadDocument(loaded, record.pedigree.params, { record, pedigree: loaded });
       })
       .catch((err: unknown) => {
         if (!cancelled) setOpenErrors(errorMessages(err));
@@ -113,9 +121,9 @@ export function App() {
           </div>
         )}
         <SampleLibrary
-          onLoad={(next) => {
+          onLoad={(next, nextParams) => {
             userTookOver.current = true;
-            loadDocument(next, null);
+            loadDocument(next, nextParams, null);
           }}
         />
         <PedigreeEditor
@@ -125,10 +133,27 @@ export function App() {
           onSelect={setSelectedId}
           highlight={highlight ?? undefined}
         />
-        <AnalysisPanel key={`analysis-${documentId}`} pedigree={pedigree} onHighlight={setHighlight} />
-        <RiskPanel key={`risk-${documentId}`} pedigree={pedigree} selectedId={selectedId} />
-        <RoulettePanel key={`roulette-${documentId}`} pedigree={pedigree} selectedId={selectedId} />
-        <SavePanel key={`save-${documentId}`} pedigree={pedigree} saved={saved} onSaved={onSaved} />
+        <ParamsPanel params={params} onChange={setParams} />
+        <AnalysisPanel
+          key={`analysis-${documentId}`}
+          pedigree={pedigree}
+          params={params}
+          onHighlight={setHighlight}
+        />
+        <RiskPanel key={`risk-${documentId}`} pedigree={pedigree} params={params} selectedId={selectedId} />
+        <RoulettePanel
+          key={`roulette-${documentId}`}
+          pedigree={pedigree}
+          params={params}
+          selectedId={selectedId}
+        />
+        <SavePanel
+          key={`save-${documentId}`}
+          pedigree={pedigree}
+          params={params}
+          saved={saved}
+          onSaved={onSaved}
+        />
       </main>
     </>
   );
