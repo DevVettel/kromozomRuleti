@@ -20,7 +20,9 @@ flowchart LR
             CON["constraints<br/>kısıt yayılımı"]
             LIK["likelihood<br/>tam sayım"]
             RISK["risk<br/>sonsal + birey riski"]
+            ROUL["roulette<br/>seed'li çocuk simülasyonu"]
             VAL --> CON --> LIK --> RISK
+            LIK --> ROUL
         end
         REPO["db/repository<br/>SQLAlchemy"]
         API --> CORE
@@ -54,6 +56,7 @@ sequenceDiagram
     participant FE as React editör
     participant API as POST /api/analyze
     participant V as core.validate
+    participant R as core.risk.analyze
     participant C as core.constraints
     participant L as core.likelihood
     participant DB as analysis_runs
@@ -65,19 +68,21 @@ sequenceDiagram
         V-->>API: StructuralError
         API-->>FE: 422 + hata ayrıntısı
     else yapı geçerli
+        API->>R: soyağacı
         loop 6 kalıtım modeli
-            API->>C: genotip kümelerini daralt
+            R->>C: genotip kümelerini daralt
             alt bir küme boşaldı
-                C-->>API: consistent=false + violations[]
+                C-->>R: status=inconsistent + violations[]
             else tutarlı
-                API->>L: daraltılmış uzayda tam sayım
-                L-->>API: olabilirlik + marjinaller
+                R->>L: daraltılmış uzayda tam sayım
+                L-->>R: olabilirlik (MAX_STATES aşılırsa too_complex)
             end
         end
-        API->>API: Bayes ile model sonsalları
-        API->>DB: süre + boyut + sonuç özeti (gözlemlenebilirlik)
+        R->>R: Bayes ile model sonsalları, best_mode
+        R-->>API: Analysis
         API-->>FE: 200 + model kartları
         FE-->>U: kartlar, ihlal eden bireyler vurgulu
+        API--)DB: arka plan görevi: süre + boyut + sonuç özeti
     end
 ```
 
@@ -129,8 +134,8 @@ genotipleri denenir. Fenotipi bilinmeyen ve fenotipi bilinen torunu olmayan bire
 toplamda 1'e katkı yaptığı için baştan budanır. Bir noktadan sonraki alt toplam yalnızca
 henüz atanmamış çocuğu olan bireylerin genotipine bağlı olduğu için aynı sınır durumunun alt
 toplamı önbellekten gelir; bu hâlâ tam sayımdır, yalnızca aynı toplam iki kez hesaplanmaz.
-Bu sayede gezilen durum sayısı pratikte çok küçüktür (40 bireylik dört kuşaklı bir ailede
-birkaç bin). Yine de üst sınır `MAX_STATES` (200.000) aşılırsa model için
+Bu sayede gezilen durum sayısı pratikte çok küçüktür (40 bireylik dört kuşaklı test ailesinde
+AR için 442, eksik penetranslı 32 bireylik geniş ailede en çok ≈ 11.500). Yine de üst sınır `MAX_STATES` (200.000) aşılırsa model için
 `status: "too_complex"` döner; sistem asla askıda kalmaz. Kısıt yayılımı aileleri tek tek
 denetlediği için nadiren her aile tutarlı olup bütün tutarsız kalabilir; sayım bunu
 olabilirlik 0 olarak yakalar ve model `no_joint_assignment` gerekçesiyle elenir.
@@ -241,10 +246,10 @@ olarak kullanır; dosyaların güncelliğini `tests/unit/test_fixtures.py` denet
       "posterior": 0.0,
       "violations": [
         {
-          "individual": "II-1",
+          "individual": "II-2",
           "related": ["I-1", "I-2"],
           "rule": "affected_child_needs_affected_parent",
-          "message": "II-1 etkilenmiş, ancak ebeveynleri I-1 ve I-2 etkilenmemiş. Tam penetransla etkilenmemiş bir ebeveyn D aleli taşıyamaz."
+          "message": "II-2 etkilenmiş, ancak ebeveynleri I-1 ve I-2 etkilenmemiş. Tam penetransla etkilenmemiş bir ebeveyn D aleli taşıyamaz."
         }
       ]
     },
@@ -326,6 +331,7 @@ olması bir **sonuçtur**, bu yüzden `200` içinde döner (bkz. ADR-05).
 | `too_complex` | `422` | Seçilen model için ebeveyn çiftinin dağılımı `MAX_STATES` içinde hesaplanamadı |
 | `not_found` | `404` | Örnek, kayıtlı soyağacı (`slug`) ya da yol bulunamadı |
 | `method_not_allowed` | `405` | Yol var ama metot yanlış |
+| `http_error` | diğer | Yukarıdakilere girmeyen bir HTTP hatası (pratikte görülmez) |
 | `database_unavailable` | `503` | Veritabanı yapılandırılmamış ya da erişilemiyor (yalnızca `/api/pedigrees`) |
 | `internal_error` | `500` | Beklenmeyen hata; ayrıntı yalnızca sunucu loguna yazılır |
 
