@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { api, errorMessages } from "../api";
 import { fromApiPedigree } from "../api/mapping";
-import type { SampleSummary } from "../api/types";
+import type { AnalysisParams, SampleSummary } from "../api/types";
 import type { Pedigree } from "../pedigree/types";
 import { MODE_NAMES } from "./modeNames";
 
 interface SampleLibraryProps {
-  readonly onLoad: (pedigree: Pedigree) => void;
+  readonly onLoad: (pedigree: Pedigree, params: AnalysisParams) => void;
 }
 
 /** Ders kitabı örnekleri: listeden seç, tek tıkla editöre yükle. */
@@ -39,7 +39,7 @@ export function SampleLibrary({ onLoad }: SampleLibraryProps) {
     setErrors([]);
     try {
       const sample = await api.getSample(chosen.id);
-      onLoad(fromApiPedigree(sample.pedigree));
+      onLoad(fromApiPedigree(sample.pedigree), sample.pedigree.params);
     } catch (err) {
       setErrors(errorMessages(err));
     } finally {
@@ -59,7 +59,7 @@ export function SampleLibrary({ onLoad }: SampleLibraryProps) {
               <option value="">Bir örnek seçin…</option>
               {samples.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.title} ({s.mode})
+                  {s.title} ({s.expected_mode})
                 </option>
               ))}
             </select>
@@ -71,7 +71,7 @@ export function SampleLibrary({ onLoad }: SampleLibraryProps) {
       )}
       {chosen && (
         <p className="panel-hint">
-          <strong>{MODE_NAMES[chosen.mode]}</strong> — {chosen.description} Yüklenen örnek mevcut
+          <strong>{MODE_NAMES[chosen.expected_mode]}</strong> — {chosen.description} Yüklenen örnek mevcut
           soyağacının yerine geçer.
         </p>
       )}

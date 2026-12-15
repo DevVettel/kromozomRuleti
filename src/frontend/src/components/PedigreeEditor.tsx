@@ -12,6 +12,7 @@ import {
 } from "../pedigree/editor";
 import type { Pedigree, Phenotype, Sex } from "../pedigree/types";
 import { displayName } from "../pedigree/names";
+import { ExportButtons } from "./ExportButtons";
 import { PedigreeChart, type ChartHighlight } from "./PedigreeChart";
 
 const SEX_OPTIONS: readonly { value: Sex; label: string }[] = [
@@ -95,6 +96,7 @@ export function PedigreeEditor({
         <span className="editor-count">
           {pedigree.individuals.length}/{MAX_INDIVIDUALS} birey
         </span>
+        <ExportButtons pedigree={pedigree} />
       </div>
 
       {error && (

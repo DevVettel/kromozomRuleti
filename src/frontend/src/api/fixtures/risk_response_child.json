@@ -1,0 +1,107 @@
+{
+  "target": {
+    "type": "child",
+    "father": "I-1",
+    "mother": "I-2"
+  },
+  "modes": [
+    {
+      "mode": "AD",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    },
+    {
+      "mode": "AR",
+      "status": "consistent",
+      "posterior": 1.0,
+      "estimates": {
+        "individual": null,
+        "son": {
+          "affected": 0.25,
+          "carrier": 0.5,
+          "genotypes": [
+            {
+              "genotype": "DD",
+              "display": "DD",
+              "probability": 0.25
+            },
+            {
+              "genotype": "Dd",
+              "display": "Dd",
+              "probability": 0.5
+            },
+            {
+              "genotype": "dd",
+              "display": "dd",
+              "probability": 0.25
+            }
+          ]
+        },
+        "daughter": {
+          "affected": 0.25,
+          "carrier": 0.5,
+          "genotypes": [
+            {
+              "genotype": "DD",
+              "display": "DD",
+              "probability": 0.25
+            },
+            {
+              "genotype": "Dd",
+              "display": "Dd",
+              "probability": 0.5
+            },
+            {
+              "genotype": "dd",
+              "display": "dd",
+              "probability": 0.25
+            }
+          ]
+        }
+      }
+    },
+    {
+      "mode": "XLD",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    },
+    {
+      "mode": "XLR",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    },
+    {
+      "mode": "YL",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    },
+    {
+      "mode": "MT",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    }
+  ],
+  "average": {
+    "individual": null,
+    "son": {
+      "affected": 0.25,
+      "carrier": 0.5,
+      "genotypes": []
+    },
+    "daughter": {
+      "affected": 0.25,
+      "carrier": 0.5,
+      "genotypes": []
+    }
+  },
+  "params": {
+    "allele_freq": 0.01,
+    "penetrance": 1.0
+  },
+  "elapsed_ms": 4
+}

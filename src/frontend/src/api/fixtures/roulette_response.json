@@ -1,0 +1,164 @@
+{
+  "mode": "AR",
+  "father": {
+    "key": "I-1",
+    "genotype": "Dd",
+    "display": "Dd"
+  },
+  "mother": {
+    "key": "I-2",
+    "genotype": "Dd",
+    "display": "Dd"
+  },
+  "expected_affected": 0.25,
+  "affected_count": 6,
+  "children": [
+    {
+      "sex": "M",
+      "genotype": "Dd",
+      "display": "Dd",
+      "affected": false,
+      "affected_ratio": 0.0
+    },
+    {
+      "sex": "M",
+      "genotype": "DD",
+      "display": "DD",
+      "affected": true,
+      "affected_ratio": 0.5
+    },
+    {
+      "sex": "M",
+      "genotype": "Dd",
+      "display": "Dd",
+      "affected": false,
+      "affected_ratio": 0.3333333333333333
+    },
+    {
+      "sex": "M",
+      "genotype": "DD",
+      "display": "DD",
+      "affected": true,
+      "affected_ratio": 0.5
+    },
+    {
+      "sex": "M",
+      "genotype": "Dd",
+      "display": "Dd",
+      "affected": false,
+      "affected_ratio": 0.4
+    },
+    {
+      "sex": "F",
+      "genotype": "DD",
+      "display": "DD",
+      "affected": true,
+      "affected_ratio": 0.5
+    },
+    {
+      "sex": "M",
+      "genotype": "dd",
+      "display": "dd",
+      "affected": false,
+      "affected_ratio": 0.42857142857142855
+    },
+    {
+      "sex": "M",
+      "genotype": "Dd",
+      "display": "Dd",
+      "affected": false,
+      "affected_ratio": 0.375
+    },
+    {
+      "sex": "F",
+      "genotype": "Dd",
+      "display": "Dd",
+      "affected": false,
+      "affected_ratio": 0.3333333333333333
+    },
+    {
+      "sex": "M",
+      "genotype": "dd",
+      "display": "dd",
+      "affected": false,
+      "affected_ratio": 0.3
+    },
+    {
+      "sex": "F",
+      "genotype": "DD",
+      "display": "DD",
+      "affected": true,
+      "affected_ratio": 0.36363636363636365
+    },
+    {
+      "sex": "F",
+      "genotype": "dd",
+      "display": "dd",
+      "affected": false,
+      "affected_ratio": 0.3333333333333333
+    },
+    {
+      "sex": "F",
+      "genotype": "dd",
+      "display": "dd",
+      "affected": false,
+      "affected_ratio": 0.3076923076923077
+    },
+    {
+      "sex": "F",
+      "genotype": "Dd",
+      "display": "Dd",
+      "affected": false,
+      "affected_ratio": 0.2857142857142857
+    },
+    {
+      "sex": "F",
+      "genotype": "DD",
+      "display": "DD",
+      "affected": true,
+      "affected_ratio": 0.3333333333333333
+    },
+    {
+      "sex": "F",
+      "genotype": "Dd",
+      "display": "Dd",
+      "affected": false,
+      "affected_ratio": 0.3125
+    },
+    {
+      "sex": "M",
+      "genotype": "DD",
+      "display": "DD",
+      "affected": true,
+      "affected_ratio": 0.35294117647058826
+    },
+    {
+      "sex": "F",
+      "genotype": "dd",
+      "display": "dd",
+      "affected": false,
+      "affected_ratio": 0.3333333333333333
+    },
+    {
+      "sex": "M",
+      "genotype": "dd",
+      "display": "dd",
+      "affected": false,
+      "affected_ratio": 0.3157894736842105
+    },
+    {
+      "sex": "F",
+      "genotype": "Dd",
+      "display": "Dd",
+      "affected": false,
+      "affected_ratio": 0.3
+    }
+  ],
+  "seed": 42,
+  "n": 20,
+  "params": {
+    "allele_freq": 0.01,
+    "penetrance": 1.0
+  },
+  "elapsed_ms": 4
+}

@@ -59,7 +59,9 @@ npm run dev   # http://localhost:5173 — /api ve /health istekleri :8000'e prox
 
 Backend çalışmadan arayüz geliştirmek için `src/frontend/.env.local` dosyasına
 `VITE_API_MOCK=true` yaz: frontend sabit demo yanıtları döndüren sahte istemciyi kullanır
-(gerçek hesap yapmaz). Canlıda bu değişken boş bırakılır.
+(gerçek hesap yapmaz). Canlıda bu değişken boş bırakılır. Sahte yanıtlar backend'in
+`tests/fixtures/` örneklerinin kopyasıdır; backend bunları yeniden üretirse
+`cd src/frontend && npm run fixtures:sync` çalıştır (`npm test` eskiyen kopyayı yakalar).
 
 **Testler ve lint:**
 

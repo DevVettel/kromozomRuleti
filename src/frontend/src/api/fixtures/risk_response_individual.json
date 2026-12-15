@@ -1,0 +1,96 @@
+{
+  "target": {
+    "type": "individual",
+    "key": "III-2"
+  },
+  "modes": [
+    {
+      "mode": "AD",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    },
+    {
+      "mode": "AR",
+      "status": "consistent",
+      "posterior": 0.0001687215282421092,
+      "estimates": {
+        "individual": {
+          "affected": 0.0,
+          "carrier": 0.6666666666666667,
+          "genotypes": [
+            {
+              "genotype": "Dd",
+              "display": "Dd",
+              "probability": 0.6666666666666667
+            },
+            {
+              "genotype": "dd",
+              "display": "dd",
+              "probability": 0.33333333333333337
+            }
+          ]
+        },
+        "son": null,
+        "daughter": null
+      }
+    },
+    {
+      "mode": "XLD",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    },
+    {
+      "mode": "XLR",
+      "status": "consistent",
+      "posterior": 0.9998312784717579,
+      "estimates": {
+        "individual": {
+          "affected": 0.0,
+          "carrier": 0.5,
+          "genotypes": [
+            {
+              "genotype": "XDXd",
+              "display": "XᴰXᵈ",
+              "probability": 0.5
+            },
+            {
+              "genotype": "XdXd",
+              "display": "XᵈXᵈ",
+              "probability": 0.5
+            }
+          ]
+        },
+        "son": null,
+        "daughter": null
+      }
+    },
+    {
+      "mode": "YL",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    },
+    {
+      "mode": "MT",
+      "status": "inconsistent",
+      "posterior": 0.0,
+      "estimates": null
+    }
+  ],
+  "average": {
+    "individual": {
+      "affected": 0.0,
+      "carrier": 0.500028120254707,
+      "genotypes": []
+    },
+    "son": null,
+    "daughter": null
+  },
+  "params": {
+    "allele_freq": 0.01,
+    "penetrance": 1.0
+  },
+  "elapsed_ms": 4
+}

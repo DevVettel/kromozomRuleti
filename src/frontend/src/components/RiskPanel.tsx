@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, errorMessages } from "../api";
 import { toApiPedigree } from "../api/mapping";
-import type { RiskBreakdown, RiskResponse, RiskTarget } from "../api/types";
+import type { AnalysisParams, EstimateSlot, RiskResponse, RiskTarget } from "../api/types";
 import { formatPercent } from "../format";
 import { PedigreeCycleError, layoutPedigree } from "../layout/layout";
 import { partnersOf } from "../pedigree/editor";
@@ -11,17 +11,32 @@ import { MODE_NAMES } from "./modeNames";
 
 interface RiskRun {
   readonly pedigree: Pedigree;
+  readonly params: AnalysisParams;
   readonly response: RiskResponse;
   readonly title: string;
 }
 
 interface RiskPanelProps {
   readonly pedigree: Pedigree;
+  readonly params: AnalysisParams;
   readonly selectedId: string | null;
 }
 
-function RiskTable({ breakdown, caption }: { breakdown: RiskBreakdown; caption: string }) {
-  const rows = breakdown.by_mode.filter((m) => m.risk !== null);
+function RiskTable({
+  response,
+  slot,
+  caption,
+}: {
+  response: RiskResponse;
+  slot: EstimateSlot;
+  caption: string;
+}) {
+  // Yalnızca tutarlı modeller tahmin taşır; tutarsız modeller tabloda yer almaz.
+  const rows = response.modes.flatMap((m) => {
+    const estimate = m.estimates?.[slot];
+    return estimate ? [{ mode: m.mode, posterior: m.posterior, estimate }] : [];
+  });
+  const average = response.average?.[slot] ?? null;
   return (
     <table className="risk-table">
       <caption>{caption}</caption>
@@ -39,9 +54,9 @@ function RiskTable({ breakdown, caption }: { breakdown: RiskBreakdown; caption: 
             <th scope="row">
               {m.mode} <span className="risk-table__mode">{MODE_NAMES[m.mode]}</span>
             </th>
-            <td>{formatPercent(m.posterior)}</td>
-            <td>{m.risk ? formatPercent(m.risk.affected) : "—"}</td>
-            <td>{m.risk ? formatPercent(m.risk.carrier) : "—"}</td>
+            <td>{m.posterior === null ? "—" : formatPercent(m.posterior)}</td>
+            <td>{formatPercent(m.estimate.affected)}</td>
+            <td>{formatPercent(m.estimate.carrier)}</td>
           </tr>
         ))}
       </tbody>
@@ -51,10 +66,10 @@ function RiskTable({ breakdown, caption }: { breakdown: RiskBreakdown; caption: 
             Model ortalaması
           </th>
           <td>
-            <strong>{formatPercent(breakdown.averaged.affected)}</strong>
+            <strong>{average ? formatPercent(average.affected) : "—"}</strong>
           </td>
           <td>
-            <strong>{formatPercent(breakdown.averaged.carrier)}</strong>
+            <strong>{average ? formatPercent(average.carrier) : "—"}</strong>
           </td>
         </tr>
       </tfoot>
@@ -62,7 +77,7 @@ function RiskTable({ breakdown, caption }: { breakdown: RiskBreakdown; caption: 
   );
 }
 
-export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
+export function RiskPanel({ pedigree, params, selectedId }: RiskPanelProps) {
   const [run, setRun] = useState<RiskRun | null>(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -98,15 +113,15 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
   const father = byId(chosenFather)?.sex === "M" ? byId(chosenFather) : defaultFather;
   const mother = byId(chosenMother)?.sex === "F" ? byId(chosenMother) : defaultMother;
 
-  const stale = run !== null && run.pedigree !== pedigree;
+  const stale = run !== null && (run.pedigree !== pedigree || run.params !== params);
 
   const calculate = async (target: (idToKey: ReadonlyMap<string, string>) => RiskTarget, title: string) => {
     setLoading(true);
     setErrors([]);
     try {
-      const { pedigree: request, idToKey } = toApiPedigree(pedigree);
+      const { pedigree: request, idToKey } = toApiPedigree(pedigree, params);
       const response = await api.risk({ pedigree: request, target: target(idToKey) });
-      setRun({ pedigree, response, title });
+      setRun({ pedigree, params, response, title });
     } catch (err) {
       setRun(null);
       setErrors(err instanceof PedigreeCycleError ? [err.message] : errorMessages(err));
@@ -134,7 +149,7 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
                 disabled={loading}
                 onClick={() =>
                   void calculate(
-                    (m) => ({ kind: "individual", key: keyOf(m, selected.id) }),
+                    (m) => ({ type: "individual", key: keyOf(m, selected.id) }),
                     `${nameOf(selected.id)} için risk`,
                   )
                 }
@@ -183,7 +198,7 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
             onClick={() => {
               if (!father || !mother) return;
               void calculate(
-                (m) => ({ kind: "child", father: keyOf(m, father.id), mother: keyOf(m, mother.id) }),
+                (m) => ({ type: "child", father: keyOf(m, father.id), mother: keyOf(m, mother.id) }),
                 `${nameOf(father.id)} × ${nameOf(mother.id)} çiftinin bir sonraki çocuğu`,
               );
             }}
@@ -211,12 +226,17 @@ export function RiskPanel({ pedigree, selectedId }: RiskPanelProps) {
             </p>
           )}
           <h3>{run.title}</h3>
-          {run.response.kind === "individual" ? (
-            <RiskTable breakdown={run.response} caption="Tutarlı modellere göre risk" />
+          {run.response.average === null && (
+            <p className="panel-hint">
+              Hiçbir kalıtım modeli bu soyağacıyla tutarlı değil; risk hesaplanamadı.
+            </p>
+          )}
+          {run.response.target.type === "individual" ? (
+            <RiskTable response={run.response} slot="individual" caption="Tutarlı modellere göre risk" />
           ) : (
             <div className="risk-children">
-              <RiskTable breakdown={run.response.son} caption="Oğul" />
-              <RiskTable breakdown={run.response.daughter} caption="Kız" />
+              <RiskTable response={run.response} slot="son" caption="Oğul" />
+              <RiskTable response={run.response} slot="daughter" caption="Kız" />
             </div>
           )}
           <p className="panel-hint">

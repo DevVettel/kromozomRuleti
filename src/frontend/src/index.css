@@ -526,3 +526,336 @@ body {
   font-size: 10px;
   fill: #57606a;
 }
+
+/* ---- Kaydet ve paylaş ---- */
+.save-fields {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 2fr);
+  gap: 0.75rem;
+}
+
+.save-fields label,
+.share-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.save-fields input,
+.save-fields textarea,
+.share-row input {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+}
+
+.save-fields textarea {
+  resize: vertical;
+}
+
+.optional {
+  color: #666;
+  font-size: 0.85em;
+}
+
+.save-actions,
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.share-row label {
+  flex: 1 1 20rem;
+}
+
+.share-feedback {
+  font-size: 0.9rem;
+  color: #2e6b30;
+  min-height: 1.2em;
+}
+
+@media (max-width: 640px) {
+  .save-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Ruleti çevir ---- */
+.roulette-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.roulette-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.roulette-controls select,
+.roulette-controls input {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+}
+
+.roulette-spin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.roulette--stale {
+  opacity: 0.55;
+}
+
+.wheel {
+  margin: 0;
+  width: 14rem;
+}
+
+.wheel svg {
+  display: block;
+  width: 100%;
+}
+
+.wheel__disc--spinning {
+  transition: transform 2.6s cubic-bezier(0.15, 0.85, 0.25, 1);
+}
+
+.wheel__affected {
+  fill: #1f2328;
+}
+
+.wheel__unaffected {
+  fill: #eaeef2;
+}
+
+.wheel__rim {
+  fill: none;
+  stroke: #1f2328;
+  stroke-width: 2;
+}
+
+.wheel__hub {
+  fill: #ffffff;
+  stroke: #1f2328;
+  stroke-width: 2;
+}
+
+.wheel__pointer {
+  fill: #cf222e;
+}
+
+.wheel__legend {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid #1f2328;
+  border-radius: 2px;
+  vertical-align: -0.1em;
+}
+
+.swatch--affected {
+  background: #1f2328;
+}
+
+.swatch--unaffected {
+  background: #eaeef2;
+}
+
+.roulette-outcome {
+  flex: 1 1 18rem;
+}
+
+.roulette-outcome p {
+  margin: 0.25rem 0;
+}
+
+.roulette-outcome__title {
+  font-size: 1.15rem;
+}
+
+.roulette-draw {
+  font-size: 0.9rem;
+  color: #3b434b;
+}
+
+.roulette-batch {
+  margin-top: 1.25rem;
+}
+
+.roulette-batch h3 {
+  margin-bottom: 0.25rem;
+}
+
+.convergence {
+  margin: 0.5rem 0 0;
+}
+
+.convergence__plot {
+  position: relative;
+  max-width: 44rem;
+}
+
+.convergence__plot svg {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+}
+
+.chart-grid line {
+  stroke: #eaeef2;
+  stroke-width: 1;
+}
+
+.chart-grid text,
+.chart-axis-label {
+  fill: #59636e;
+}
+
+.chart-expected {
+  stroke: #59636e;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.chart-line {
+  fill: none;
+  stroke: #1f2328;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chart-direct-label {
+  fill: #59636e;
+}
+
+.chart-direct-label--strong {
+  fill: #1f2328;
+  font-weight: 600;
+}
+
+.chart-crosshair line {
+  stroke: #8c959f;
+  stroke-width: 1;
+}
+
+.chart-crosshair circle {
+  fill: #1f2328;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.chart-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.chart-tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.5rem;
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgb(31 35 40 / 12%);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.child-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  max-width: 44rem;
+}
+
+.child-symbol svg {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel__disc--spinning {
+    transition: none;
+  }
+}
+
+/* ---- Model parametreleri ---- */
+.params details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  cursor: pointer;
+}
+
+.params-toggle {
+  color: #0969da;
+  font-size: 0.9rem;
+}
+
+.params-summary {
+  color: #59636e;
+  font-size: 0.9rem;
+}
+
+.params-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+.params-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.params-fields input[type="range"] {
+  width: 100%;
+}
+
+.params summary::before {
+  content: "▸";
+  margin-right: 0.25rem;
+}
+
+.params details[open] > summary::before {
+  content: "▾";
+}
+
+.export-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

@@ -5,8 +5,13 @@ import type {
   HealthResponse,
   RiskRequest,
   RiskResponse,
+  RouletteRequest,
+  RouletteResponse,
   Sample,
+  SampleListResponse,
   SampleSummary,
+  SavePedigreeRequest,
+  StoredPedigree,
 } from "./types";
 
 /** Frontend'in backend'le konuştuğu tek arayüz; gerçek ve mock istemci bunu uygular. */
@@ -14,8 +19,12 @@ export interface ApiClient {
   health(): Promise<HealthResponse>;
   analyze(pedigree: ApiPedigree): Promise<AnalyzeResponse>;
   risk(request: RiskRequest): Promise<RiskResponse>;
+  roulette(request: RouletteRequest): Promise<RouletteResponse>;
   listSamples(): Promise<readonly SampleSummary[]>;
   getSample(id: string): Promise<Sample>;
+  savePedigree(request: SavePedigreeRequest): Promise<StoredPedigree>;
+  getPedigree(slug: string): Promise<StoredPedigree>;
+  updatePedigree(slug: string, request: SavePedigreeRequest): Promise<StoredPedigree>;
 }
 
 /** Backend'in ortak hata gövdesini (`{error: {code, message, details}}`) taşır. */
@@ -97,7 +106,15 @@ export function createHttpClient(fetchFn: FetchFn = (i, init) => fetch(i, init),
     health: () => request<HealthResponse>("/health"),
     analyze: (pedigree) => post<AnalyzeResponse>("/api/analyze", pedigree),
     risk: (req) => post<RiskResponse>("/api/risk", req),
-    listSamples: () => request<readonly SampleSummary[]>("/api/samples"),
+    roulette: (req) => post<RouletteResponse>("/api/roulette", req),
+    listSamples: async () => (await request<SampleListResponse>("/api/samples")).samples,
     getSample: (id) => request<Sample>(`/api/samples/${encodeURIComponent(id)}`),
+    savePedigree: (req) => post<StoredPedigree>("/api/pedigrees", req),
+    getPedigree: (slug) => request<StoredPedigree>(`/api/pedigrees/${encodeURIComponent(slug)}`),
+    updatePedigree: (slug, req) =>
+      request<StoredPedigree>(`/api/pedigrees/${encodeURIComponent(slug)}`, {
+        method: "PUT",
+        body: JSON.stringify(req),
+      }),
   };
 }

@@ -84,3 +84,18 @@ davranış değişmez. Mimari kararlar `docs/02_ARCHITECTURE.md` içindeki ADR'l
 - **Ders:** YZ'nin bir aracın yan etkisi hakkındaki varsayımı (burada GitHub'ın otomatik
   taban çevirmesi) geri alınması zor işlemlerden önce doğrulanmalı; toplu işlemde her adımın
   sonucu bir sonraki adımdan önce kontrol edilmeli.
+
+### Vaka 5 — Mock'la geçen testler, gerçek backend'le çalışmayan paneller
+- **Ne oldu:** Faz 3'te frontend, backend hazır olmadan mock istemciyle geliştirildi. YZ,
+  risk ve örnek uçlarının tiplerini o sırada yalnızca **öneri** olan sözleşmeye göre yazdı
+  (`target.kind`, `by_mode`, `averaged`, düz dizi örnek listesi). Backend sözleşmeyi #43'te
+  farklı sabitledi (`target.type`, `modes[].estimates`, `average`, `{samples: [...]}`).
+  Mock da aynı eski şekli döndürdüğü için tüm frontend testleri yeşildi; ama gerçek backend'e
+  bağlanınca risk paneli ve örnek kütüphanesi çalışmıyordu.
+- **Tespit ve düzeltme:** Faz 4'e başlamadan önce `api/types.ts`, `schemas.py` ve
+  `tests/fixtures/` yan yana okununca fark edildi (#49). Tipler gerçek sözleşmeye uyduruldu;
+  mock artık elle yazılmış sayılar yerine backend'in ürettiği örnek yanıtların kopyalarını
+  kullanıyor ve `contract.test.ts` kopyaların backend'dekilerle aynı olduğunu denetliyor.
+  Akış yerelde gerçek backend'le tarayıcıda uçtan uca denendi.
+- **Ders:** Mock'a karşı yazılan testler yalnızca mock'u doğrular. Mock verisi sözleşmenin
+  tek kaynağından (burada backend fixture'ları) türetilmeli ve kayma otomatik yakalanmalı.

@@ -1,6 +1,6 @@
-// Backend sözleşmesinin TypeScript karşılığı. İstek modelleri `core/models.py` (PR #2) ile,
-// analiz yanıtı `docs/02_ARCHITECTURE.md` → API Özeti ile birebirdir. Risk ve örnek
-// yanıtları #12'de sabitlenene kadar ÖNERİ'dir; değişirse yalnızca bu dosya ve mock güncellenir.
+// Backend sözleşmesinin TypeScript karşılığı: `src/backend/app/api/schemas.py` ve
+// `docs/02_ARCHITECTURE.md` → API Özeti ile birebirdir. Örnek yanıtlar `tests/fixtures/`
+// altındadır; bu dosya değişirse `npm run fixtures:sync` ve `contract.test.ts` de güncellenir.
 
 import type { Phenotype, Sex } from "../pedigree/types";
 
@@ -31,8 +31,8 @@ export interface ApiPedigree {
 // ---- POST /api/analyze ----
 
 export interface Violation {
-  /** İhlalin bağlandığı bireyin anahtarı. */
-  readonly individual: string;
+  /** İhlalin bağlandığı bireyin anahtarı; çelişki tek bireye bağlanamıyorsa `null`. */
+  readonly individual: string | null;
   /** İhlalde rol oynayan diğer bireyler (ör. ebeveynler). */
   readonly related: readonly string[];
   readonly rule: string;
@@ -45,9 +45,11 @@ export type ModeStatus = "consistent" | "inconsistent" | "too_complex";
 
 export interface ModeResult {
   readonly mode: ModeCode;
+  /** Modelin Türkçe adı. */
+  readonly name: string;
   readonly status: ModeStatus;
-  /** [0, 1] aralığında sonsal olasılık. */
-  readonly posterior: number;
+  /** [0, 1] aralığında sonsal olasılık; `too_complex` modelde `null`. */
+  readonly posterior: number | null;
   readonly violations: readonly Violation[];
 }
 
@@ -58,15 +60,22 @@ export interface AnalyzeResponse {
   readonly elapsed_ms: number;
 }
 
-// ---- POST /api/risk (öneri, #12) ----
+// ---- POST /api/risk ----
 
 export type RiskTarget =
-  | { readonly kind: "individual"; readonly key: string }
-  | { readonly kind: "child"; readonly father: string; readonly mother: string };
+  | { readonly type: "individual"; readonly key: string }
+  | { readonly type: "child"; readonly father: string; readonly mother: string };
 
 export interface RiskRequest {
   readonly pedigree: ApiPedigree;
   readonly target: RiskTarget;
+}
+
+export interface GenotypeProbability {
+  readonly genotype: string;
+  /** Kullanıcıya gösterilecek yazım (ör. "XᴴXʰ"). */
+  readonly display: string;
+  readonly probability: number;
 }
 
 export interface RiskEstimate {
@@ -74,43 +83,126 @@ export interface RiskEstimate {
   readonly affected: number;
   /** P(taşıyıcı), [0, 1]: hastalık aleli taşıyan ama etkilenmemiş. */
   readonly carrier: number;
+  /** Model ortalamasında boştur. */
+  readonly genotypes: readonly GenotypeProbability[];
 }
+
+/** Birey hedefinde `individual`, çocuk hedefinde `son` ve `daughter` doludur. */
+export interface Estimates {
+  readonly individual: RiskEstimate | null;
+  readonly son: RiskEstimate | null;
+  readonly daughter: RiskEstimate | null;
+}
+
+export type EstimateSlot = keyof Estimates;
 
 export interface ModeRisk {
   readonly mode: ModeCode;
   readonly status: ModeStatus;
-  readonly posterior: number;
-  /** Model tutarsızsa `null`. */
-  readonly risk: RiskEstimate | null;
+  readonly posterior: number | null;
+  /** Yalnızca tutarlı modellerde dolu. */
+  readonly estimates: Estimates | null;
 }
 
-export interface RiskBreakdown {
-  readonly by_mode: readonly ModeRisk[];
-  /** Σ_model P(model | F) · risk_model */
-  readonly averaged: RiskEstimate;
+export interface RiskResponse {
+  readonly target: RiskTarget;
+  readonly modes: readonly ModeRisk[];
+  /** Σ_model P(model | F) · risk_model; hiçbir model tutarlı değilse `null`. */
+  readonly average: Estimates | null;
+  readonly params: AnalysisParams;
+  readonly elapsed_ms: number;
 }
 
-export type RiskResponse =
-  | ({ readonly kind: "individual"; readonly key: string } & RiskBreakdown)
-  | {
-      readonly kind: "child";
-      readonly father: string;
-      readonly mother: string;
-      readonly son: RiskBreakdown;
-      readonly daughter: RiskBreakdown;
-    };
-
-// ---- GET /api/samples (öneri, #12) ----
+// ---- GET /api/samples, GET /api/samples/{id} ----
 
 export interface SampleSummary {
   readonly id: string;
   readonly title: string;
-  readonly mode: ModeCode;
+  readonly condition: string;
   readonly description: string;
+  readonly expected_mode: ModeCode;
+  readonly individual_count: number;
+}
+
+export interface SampleListResponse {
+  readonly samples: readonly SampleSummary[];
 }
 
 export interface Sample extends SampleSummary {
   readonly pedigree: ApiPedigree;
+  /** Risk panelinde önerilecek (baba, anne) çifti. */
+  readonly risk_parents: readonly [string, string];
+}
+
+// ---- POST /api/roulette ----
+
+export const MAX_ROULETTE_CHILDREN = 10_000;
+/** Seed JavaScript'in güvenli tam sayı aralığında kalsın diye backend 31 bitle sınırlar. */
+export const MAX_SEED = 2 ** 31 - 1;
+
+export interface RouletteRequest {
+  readonly pedigree: ApiPedigree;
+  readonly father: string;
+  readonly mother: string;
+  /** Verilmezse sonsalı en yüksek tutarlı model kullanılır. */
+  readonly mode?: ModeCode;
+  /** 1–10.000 */
+  readonly n: number;
+  /** Verilmezse sunucu üretir ve yanıtta döner. */
+  readonly seed?: number;
+}
+
+export interface DrawnParent {
+  readonly key: string;
+  readonly genotype: string;
+  readonly display: string;
+}
+
+export interface SimulatedChild {
+  readonly sex: "M" | "F";
+  readonly genotype: string;
+  readonly display: string;
+  readonly affected: boolean;
+  /** Bu çocuk dahil o ana kadarki gözlenen etkilenme oranı, [0, 1]. */
+  readonly affected_ratio: number;
+}
+
+export interface RouletteResponse {
+  readonly mode: ModeCode;
+  /** Ebeveyn genotipleri sonsaldan bir kez çekilir; tüm kardeşler bu çiftten üretilir. */
+  readonly father: DrawnParent;
+  readonly mother: DrawnParent;
+  /** Çekilen çift için bir çocuğun etkilenme olasılığı, [0, 1]. */
+  readonly expected_affected: number;
+  readonly affected_count: number;
+  readonly children: readonly SimulatedChild[];
+  readonly seed: number;
+  readonly n: number;
+  readonly params: AnalysisParams;
+  readonly elapsed_ms: number;
+}
+
+// ---- /api/pedigrees ----
+
+/** POST ve PUT gövdesi. `title` 1–80, `description` en çok 500 karakter. */
+export interface SavePedigreeRequest {
+  readonly title: string;
+  readonly description: string;
+  readonly pedigree: ApiPedigree;
+}
+
+export const MAX_TITLE_LENGTH = 80;
+export const MAX_DESCRIPTION_LENGTH = 500;
+
+/** Kaydın kendisi; `slug` paylaşım bağlantısının tek anahtarıdır. */
+export interface StoredPedigree {
+  readonly slug: string;
+  readonly title: string;
+  readonly description: string;
+  readonly pedigree: ApiPedigree;
+  /** ISO-8601 zaman damgaları. */
+  readonly created_at: string;
+  readonly updated_at: string;
 }
 
 // ---- GET /health ----

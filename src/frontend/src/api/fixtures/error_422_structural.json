@@ -1,0 +1,18 @@
+{
+  "error": {
+    "code": "invalid_pedigree",
+    "message": "Soyağacı yapısal olarak geçersiz; analiz yapılmadı.",
+    "details": {
+      "issues": [
+        {
+          "code": "cycle",
+          "message": "Soyağacında döngü var: I-1 → II-1 → I-1 (her ok 'ebeveyni' anlamına gelir). Bir birey kendi atası olamaz.",
+          "individuals": [
+            "I-1",
+            "II-1"
+          ]
+        }
+      ]
+    }
+  }
+}
