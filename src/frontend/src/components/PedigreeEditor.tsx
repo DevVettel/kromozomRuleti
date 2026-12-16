@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { layoutPedigree } from "../layout/layout";
 import {
   MAX_INDIVIDUALS,
@@ -60,6 +60,7 @@ export function PedigreeEditor({
   highlight,
 }: PedigreeEditorProps) {
   const [error, setError] = useState<string | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   const selected = pedigree.individuals.find((i) => i.id === selectedId) ?? null;
   const selectedPosition = useMemo(
@@ -80,9 +81,9 @@ export function PedigreeEditor({
 
   return (
     <section className="editor" aria-labelledby="editor-title">
-      <h2 id="editor-title">Soyağacı</h2>
+      <h2 id="editor-title" ref={titleRef} tabIndex={-1}>Soyağacı</h2>
 
-      <div className="editor-toolbar" role="toolbar" aria-label="Kurucu birey ekle">
+      <div className="editor-toolbar" role="group" aria-label="Kurucu birey ekle ve çizimi indir">
         <span>Kurucu ekle:</span>
         <button type="button" onClick={() => apply(addFounder(pedigree, "M"), true)}>
           Erkek
@@ -186,6 +187,8 @@ export function PedigreeEditor({
                 onClick={() => {
                   apply(removeIndividual(pedigree, selected.id));
                   setSelectedId(null);
+                  // Panel kapanınca odak sayfa başına düşmesin; klavye kullanıcısı editörde kalsın.
+                  titleRef.current?.focus();
                 }}
               >
                 Sil

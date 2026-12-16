@@ -132,7 +132,8 @@ export function PedigreeChart({ pedigree, selectedId, onSelect, highlight }: Ped
       width={layout.width}
       height={layout.height}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
-      role="img"
+      // "img" olsaydı ekran okuyucular içindeki birey düğmelerini gizlerdi.
+      role="group"
       aria-label="Soyağacı çizimi"
       onClick={() => onSelect(null)}
     >
