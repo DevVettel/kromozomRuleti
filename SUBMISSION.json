@@ -3,7 +3,7 @@
   "live_url": "https://kromozom-ruleti.onrender.com",
   "health_endpoint": "https://kromozom-ruleti.onrender.com/health",
   "repo_url": "https://github.com/DevVettel/kromozomRuleti",
-  "ci_run_url": "https://github.com/DevVettel/kromozomRuleti/actions/runs/DOLDURULACAK",
+  "ci_run_url": "https://github.com/DevVettel/kromozomRuleti/actions/runs/49590658421",
   "demo_video_url": "https://youtu.be/DOLDURULACAK",
   "demo_timestamps": {
     "live_product_walkthrough": "00:15",
@@ -11,7 +11,7 @@
     "ci_cd_and_ai_workflow": "03:10"
   },
   "tech_stack": ["FastAPI", "React", "TypeScript", "Vite", "PostgreSQL", "Docker", "GitHub Actions", "Render"],
-  "ai_tools_used": ["Claude Code"],
+  "ai_tools_used": ["Claude Code", "OpenAI Codex"],
   "team_members": [
     { "name": "Enes Öztürk", "student_id": "242802073", "github_username": "DevVettel", "role": "Genetik Motor, Backend & DB" },
     { "name": "Emre Alma", "student_id": "242804014", "github_username": "emrealmaa", "role": "Frontend, DevOps & CI/CD" }

@@ -18,7 +18,7 @@ etkilenme ve taşıyıcılık olasılığını hesaplar. "Ruleti çevir" ise bu 
 
 Ayrıntılar: [PRD](docs/01_PRD.md) · [Mimari](docs/02_ARCHITECTURE.md) ·
 [YZ İş Akışı](docs/03_AI_WORKFLOW.md) · [Test Raporu](docs/04_TEST_REPORT.md) ·
-[Yol Haritası](docs/ROADMAP.md)
+[Yol Haritası](docs/ROADMAP.md) · [Teslim Paketi](docs/06_TESLIM.md)
 
 ## Canlı Erişim
 
