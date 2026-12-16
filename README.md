@@ -71,6 +71,21 @@ ruff check . && ruff format --check .
 cd src/frontend && npm run lint && npm run typecheck && npm test
 ```
 
+## Canlıya Alma (Render + Neon)
+
+Servis tanımı [`render.yaml`](render.yaml) dosyasındadır. İlk kurulum bir kez yapılır:
+
+1. **Neon:** [neon.tech](https://neon.tech)'te Frankfurt (AWS `eu-central-1`) bölgesinde bir
+   PostgreSQL projesi aç, bağlantı dizesini (`postgresql://…?sslmode=require`) kopyala.
+2. **Render:** panelde **New → Blueprint** ile bu depoyu seç. `DATABASE_URL` sorulunca Neon
+   dizesini yapıştır. Bu değeri depoya ya da sohbete yazma.
+3. Deploy bitince `/health` yanıtında `"status": "ok"` ve `"database": "ok"` gör.
+   `not_configured` görürsen `DATABASE_URL` girilmemiş, `503` görürsen veritabanına ulaşılamıyordur.
+
+Sonrasında `main`'e her birleştirme, CI yeşilse otomatik yayına alınır. Tablolar uygulama
+açılırken oluşturulur. Ücretsiz servis 15 dakika istek almazsa uyur; ilk açılış yaklaşık bir
+dakika sürer.
+
 ## Ekip
 
 | Üye | GitHub | Rol |
