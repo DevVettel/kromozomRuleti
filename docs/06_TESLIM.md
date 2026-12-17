@@ -18,5 +18,6 @@
 
 Paket yalnızca `SUBMISSION.json`, `repo_bundle.txt` ve `git_history.txt` dosyalarını içerir.
 Komut üçünü de çalıştırıldığı andaki `HEAD` commit'inden üretir ve mevcut bir ZIP'in üzerine
-yazmaz. Bağlantıların erişilebilirliğini 1–3. adımlarda kontrol et. Paketleme bağlantı biçimini ve
-yer tutucuları denetler. Paketi teslim etmeden önce arşivdeki dosyaları açıp içeriğini kontrol et.
+yazmaz. Paketleyici, zorunlu depo dosyalarını ve `SUBMISSION.json` alanlarını denetler. Üç demo
+zaman damgasını `MM:SS` biçiminde gir (örneğin `01:40`). Bağlantıların erişilebilirliğini 1–3.
+adımlarda kontrol et. Paketi teslim etmeden önce arşivdeki dosyaları açıp içeriğini kontrol et.

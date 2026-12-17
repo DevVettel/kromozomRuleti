@@ -1,0 +1,152 @@
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from zipfile import ZipFile
+
+import pytest
+
+
+@pytest.fixture
+def submission_repo(tmp_path: Path) -> Path:
+    subprocess.run(["git", "init", "--quiet", "--template="], cwd=tmp_path, check=True)
+    script = "scripts/build_submission.py"
+    project_root = Path(__file__).resolve().parents[2]
+    (tmp_path / script).parent.mkdir()
+    shutil.copyfile(project_root / script, tmp_path / script)
+    for name in (
+        "README.md",
+        "AGENTS.md",
+        "Dockerfile",
+        ".env.example",
+        ".github/workflows/ci.yml",
+        "docs/01_PRD.md",
+        "docs/02_ARCHITECTURE.md",
+        "docs/03_AI_WORKFLOW.md",
+        "docs/04_TEST_REPORT.md",
+        "src/app.py",
+        "tests/test_app.py",
+    ):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("Test dosyası\n", encoding="utf-8")
+
+    manifest = {
+        "project_name": "Örnek Proje",
+        "live_url": "https://example.org",
+        "health_endpoint": "https://example.org/health",
+        "repo_url": "https://github.com/example/project",
+        "ci_run_url": "https://github.com/example/project/actions/runs/1",
+        "demo_video_url": "https://youtu.be/AbCdEf01234",
+        "demo_timestamps": {
+            "live_product_walkthrough": "00:15",
+            "core_logic_and_error_case": "01:40",
+            "ci_cd_and_ai_workflow": "03:10",
+        },
+        "tech_stack": ["Python"],
+        "ai_tools_used": ["Codex"],
+        "team_members": [
+            {
+                "name": "Örnek Öğrenci",
+                "student_id": "001",
+                "github_username": "example",
+                "role": "API",
+            }
+        ],
+    }
+    (tmp_path / "SUBMISSION.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return tmp_path
+
+
+def build_package(repo: Path) -> subprocess.CompletedProcess[str]:
+    subprocess.run(["git", "add", "--all"], cwd=repo, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "--quiet",
+            "-m",
+            "Teslim",
+        ],
+        cwd=repo,
+        check=True,
+    )
+    return subprocess.run(
+        [sys.executable, "scripts/build_submission.py", "Teslim.zip"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "error_field"),
+    [
+        ("project_name", "  ", "project_name"),
+        ("tech_stack", "Python", "tech_stack"),
+        ("ai_tools_used", [], "ai_tools_used"),
+        ("team_members", [{"name": "Örnek Öğrenci"}], "team_members[0].student_id"),
+        ("demo_timestamps", {}, "demo_timestamps.live_product_walkthrough"),
+        (
+            "demo_timestamps",
+            {"live_product_walkthrough": "00:60"},
+            "demo_timestamps.live_product_walkthrough",
+        ),
+    ],
+)
+def test_build_submission_rejects_incomplete_manifest(
+    submission_repo: Path, field: str, value: object, error_field: str
+) -> None:
+    manifest = submission_repo / "SUBMISSION.json"
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data[field] = value
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+
+    result = build_package(submission_repo)
+
+    assert result.returncode == 1, result.stdout
+    assert error_field in result.stderr
+    assert not (submission_repo / "Teslim.zip").exists()
+
+
+@pytest.mark.parametrize(
+    ("name", "error_path"),
+    [
+        ("README.md", "README.md"),
+        (".env.example", ".env.example"),
+        ("AGENTS.md", "AGENTS.md veya .cursorrules veya CLAUDE.md"),
+        ("Dockerfile", "Dockerfile veya docker-compose.yml"),
+        ("src/app.py", "src/"),
+        ("tests/test_app.py", "tests/"),
+    ],
+)
+def test_build_submission_rejects_missing_project_files(
+    submission_repo: Path, name: str, error_path: str
+) -> None:
+    (submission_repo / name).unlink()
+
+    result = build_package(submission_repo)
+
+    assert result.returncode == 1, result.stdout
+    assert error_path in result.stderr
+    assert not (submission_repo / "Teslim.zip").exists()
+
+
+def test_build_submission_accepts_assignment_alternatives(submission_repo: Path) -> None:
+    (submission_repo / "AGENTS.md").rename(submission_repo / "CLAUDE.md")
+    (submission_repo / "Dockerfile").rename(submission_repo / "docker-compose.yml")
+
+    result = build_package(submission_repo)
+
+    assert result.returncode == 0, result.stderr
+    with ZipFile(submission_repo / "Teslim.zip") as archive:
+        assert set(archive.namelist()) == {"SUBMISSION.json", "repo_bundle.txt", "git_history.txt"}
+        assert archive.read("SUBMISSION.json") == (submission_repo / "SUBMISSION.json").read_bytes()
