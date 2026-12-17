@@ -43,10 +43,10 @@ flowchart LR
 | Frontend | `src/frontend/` | Soyağacını çizmek, düzenlemek, analiz sonucunu göstermek | Yalnızca HTTP API |
 | API | `src/backend/app/api/` | İstek doğrulama, `core`'u çağırma, HTTP kodlarına eşleme | `core`, `db` |
 | Çekirdek | `src/backend/app/core/` | Tüm genetik mantık | Yalnızca standart kütüphane + pydantic |
-| Veri | `src/backend/app/db/` | Kalıcılık, sorgular | SQLAlchemy |
+| Veri | `src/backend/app/db/` | Soyağacı modelleri ile tablo satırları arasında dönüşüm, kalıcılık ve sorgular | SQLAlchemy, Pydantic, `core.models` |
 
-Bağımlılık yönü tek yönlüdür: `api → core`, `api → db`. `core` hiçbir şeye bağımlı değildir;
-bu yüzden tüm genetik mantık veritabanı ya da sunucu olmadan milisaniyeler içinde test edilir.
+Bağımlılık yönü `api → core` ve `api → db` biçimindedir. `core` yalnızca standart
+kütüphaneyi ve Pydantic'i kullanır. Genetik mantık veritabanı ya da sunucu olmadan test edilir.
 
 ### Analiz akışı
 
@@ -80,9 +80,11 @@ sequenceDiagram
         end
         R->>R: Bayes ile model sonsalları, best_mode
         R-->>API: Analysis
-        API-->>FE: 200 + model kartları
+        API-->>FE: 200 + analiz sonucu
         FE-->>U: kartlar, ihlal eden bireyler vurgulu
-        API--)DB: arka plan görevi: süre + boyut + sonuç özeti
+        opt veritabanı yapılandırılmış
+            API--)DB: arka plan görevi: süre + boyut + sonuç özeti
+        end
     end
 ```
 
@@ -143,8 +145,9 @@ olabilirlik 0 olarak yakalar ve model `no_joint_assignment` gerekçesiyle elenir
 **Aşama 3 — Sonsal ve risk (`core/risk.py`).**
 - Model sonsalı: `P(model | F) ∝ P(F | model) · P(model)`, önsel tüm modeller için eşittir.
 - Birey riski: `P(etkilenmiş)`, `P(taşıyıcı)` = ilgili genotip marjinallerinin toplamı.
-- Varsayımsal çocuk: seçilen iki ebeveyne fenotipi bilinmeyen sanal bir çocuk eklenir ve
-  onun marjinalleri hesaplanır (oğul ve kız için ayrı ayrı).
+- Varsayımsal çocuk: motor, seçilen ebeveynler için fenotipi bilinmeyen bir oğul ve bir kız
+  ekleyip her ikisinin genotip marjinallerini hesaplar. API'deki birey sınırı, bu ekleme
+  öncesinde istekle gelen soyağacına uygulanır.
 - Model ortalamalı risk: `Σ_model P(model | F) · risk_model`.
 
 **Rulet (`core/roulette.py`).** Varsayımsal çocuğun cinsiyetine (1/2) ve seçili model altındaki
@@ -194,7 +197,7 @@ erDiagram
         uuid pedigree_id FK "nullable: kaydedilmemiş soyağacı da analiz edilebilir"
         int individual_count
         int duration_ms
-        jsonb summary "model -> consistent, posterior"
+        jsonb summary "best_mode ve modes içindeki status, posterior"
         timestamptz created_at
     }
 ```
@@ -213,8 +216,9 @@ böylece bozuk bir kayıt paylaşım bağlantısını açan herkese `422` dönd�
 
 ## API Özeti
 
-Tüm uçlar JSON alır ve döndürür. Hata gövdesi her zaman aynı biçimdedir:
-`{"error": {"code": "...", "message": "Türkçe açıklama", "details": {...}}}`.
+İstek ve yanıt gövdeleri JSON biçimindedir. `204` yanıtının gövdesi yoktur.
+API hata gövdesi `{"error": {"code": "...", "message": "Türkçe açıklama", "details": {...}}}`
+biçimindedir. `/health`, veritabanına erişemediğinde de kendi durum gövdesini döndürür.
 
 | Metot | Yol | Açıklama | Başarı | Hata |
 | :--- | :--- | :--- | :--- | :--- |
@@ -224,14 +228,14 @@ Tüm uçlar JSON alır ve döndürür. Hata gövdesi her zaman aynı biçimdedir
 | `POST` | `/api/analyze` | Soyağacını 6 modele göre analiz eder (durumsuz, kaydetmeden) | `200` | `422` (yapısal hata, geçersiz gövde) |
 | `POST` | `/api/risk` | Birey veya varsayımsal çocuk riski | `200` | `422`, `404` (birey yok) |
 | `POST` | `/api/roulette` | Seçilen iki ebeveynden `n` (1–10.000) çocuk simüle eder, `seed` ile tekrarlanabilir | `200` | `422`, `404` |
-| `POST` | `/api/pedigrees` | Soyağacını kaydeder, paylaşım `slug`'ı döner | `201` | `422` |
-| `GET` | `/api/pedigrees/{slug}` | Kayıtlı soyağacını getirir | `200` | `404` |
-| `PUT` | `/api/pedigrees/{slug}` | Soyağacını günceller | `200` | `404`, `422` |
-| `DELETE` | `/api/pedigrees/{slug}` | Soyağacını siler | `204` | `404` |
+| `POST` | `/api/pedigrees` | Soyağacını kaydeder, paylaşım `slug`'ı döner | `201` | `422`, `503` |
+| `GET` | `/api/pedigrees/{slug}` | Kayıtlı soyağacını getirir | `200` | `404`, `503` |
+| `PUT` | `/api/pedigrees/{slug}` | Soyağacını günceller | `200` | `404`, `422`, `503` |
+| `DELETE` | `/api/pedigrees/{slug}` | Soyağacını siler | `204` | `404`, `503` |
 
-İstek/yanıt modelleri `src/backend/app/api/schemas.py`'de sabittir. Her uç için gerçek motor
-çıktısından üretilmiş örnekler `tests/fixtures/` altındadır (frontend bunları sahte veri
-olarak kullanır; dosyaların güncelliğini `tests/unit/test_fixtures.py` denetler).
+İstek/yanıt modelleri `src/backend/app/api/schemas.py`'de tanımlıdır. Örnek kütüphanesi,
+analiz, risk, rulet ve ortak hata biçimi için üretilen JSON örnekleri `tests/fixtures/` altındadır.
+Frontend bu örnekleri sahte veri olarak kullanır. Dosyaları `tests/unit/test_fixtures.py` denetler.
 
 **`POST /api/analyze`** — gövde doğrudan soyağacıdır (`{"individuals": [...], "params": {...}}`).
 Örnek yanıt (iki etkilenmemiş ebeveyn, bir etkilenmiş kız; kısaltılmış):
@@ -253,8 +257,7 @@ olarak kullanır; dosyaların güncelliğini `tests/unit/test_fixtures.py` denet
         }
       ]
     },
-    { "mode": "AR", "name": "Otozomal resesif", "status": "consistent", "posterior": 1.0, "violations": [] },
-    { "mode": "XLR", "name": "X'e bağlı resesif", "status": "inconsistent", "posterior": 0.0, "violations": ["..."] }
+    { "mode": "AR", "name": "Otozomal resesif", "status": "consistent", "posterior": 1.0, "violations": [] }
   ],
   "best_mode": "AR",
   "params": { "allele_freq": 0.01, "penetrance": 1.0 },
@@ -277,17 +280,18 @@ Yanıt her model için `status`, `posterior` ve yalnızca tutarlı modellerde do
 taşır; `estimates` birey hedefinde `individual`, çocuk hedefinde `son` ve `daughter`
 alanlarını doldurur. Her tahmin `affected`, `carrier` ve `genotypes[]`
 (`genotype`, `display`, `probability`) içerir. `average`, tutarlı modellerin sonsalla
-ağırlıklı ortalamasıdır (genotip listesi boş). Bilinmeyen birey `404`, rolüne uymayan
-ebeveyn (ör. kadın birey baba olarak) `422` döner.
+ağırlıklı ortalamasıdır (genotip listesi boş). Tutarlı model bulunamadığında `average`
+`null` olur. Bilinmeyen birey `404`, rolüne uymayan ebeveyn (ör. kadın birey baba olarak)
+`422` döner.
 
 **`GET /health`** — `{"status", "version", "environment", "database"}`. `database`:
 `ok`, `not_configured` (`DATABASE_URL` yok; uygulama yine sağlıklıdır, `200`) ya da
 `unavailable` (`SELECT 1` başarısız; `status: "degraded"` ile `503`).
 
-**Gözlemlenebilirlik.** Her başarılı `POST /api/analyze`, yanıt gönderildikten sonra
-`analysis_runs`'a birey sayısı, süre (`elapsed_ms` ile aynı) ve sonuç özetiyle
-(`{"best_mode", "modes": {"AR": {"status", "posterior"}, ...}}`) yazılır; soyağacının kendisi
-saklanmaz. Kayıt yazılamazsa yalnızca uyarı loglanır, analiz yanıtı etkilenmez.
+**Gözlemlenebilirlik.** Veritabanı yapılandırılmışsa başarılı `POST /api/analyze` istekleri,
+yanıt gönderildikten sonra `analysis_runs`'a yazılır. Kayıt birey sayısını, `elapsed_ms`
+süresini ve `best_mode` ile her modelin `status` ve `posterior` değerlerini içerir.
+Kayıt yazılamazsa sunucu uyarı loglar.
 
 **`GET /api/samples`** — `{"samples": [{"id", "title", "condition", "description",
 "expected_mode", "individual_count"}]}`. **`GET /api/samples/{sample_id}`** buna ek olarak
@@ -335,13 +339,14 @@ olması bir **sonuçtur**, bu yüzden `200` içinde döner (bkz. ADR-05).
 | `database_unavailable` | `503` | Veritabanı yapılandırılmamış ya da erişilemiyor (yalnızca `/api/pedigrees`) |
 | `internal_error` | `500` | Beklenmeyen hata; ayrıntı yalnızca sunucu loguna yazılır |
 
-Analiz ve risk uçları önce yapısal doğrulamayı yapar; yapısal hata varsa risk hedefine
-hiç bakılmaz. Yanıttaki `elapsed_ms`, doğrulama dahil motorun harcadığı süredir.
+Analiz ve risk uçları önce yapısal doğrulamayı yapar. Risk hedefi, yapı geçerliyse çözülür.
+Yanıttaki `elapsed_ms`, yapısal doğrulama ve hesaplama süresini içerir.
 
-**Yapısal doğrulama (`422` sebepleri):** kendi kendisinin atası (döngü), erkek birey
-`mother` olarak ya da kadın birey `father` olarak atanmış, var olmayan ebeveyn anahtarı,
-tek ebeveyn, aynı anahtarın tekrarı, `MAX_INDIVIDUALS` (40) aşımı, `allele_freq ∉ (0, 0.5]`,
-`penetrance ∉ (0, 1]`.
+**Yapısal doğrulama.** Ebeveyn döngüsü, kendi kendisinin ebeveyni olma, ebeveyn rolüne
+uymayan cinsiyet, var olmayan ebeveyn, tek ebeveyn ve yinelenen anahtar `422 invalid_pedigree`
+ile sonuçlanır. Varsayılan `MAX_INDIVIDUALS` sınırı 40'tır. Sınır aşılırsa
+`error.details.issues[].code` alanı `too_many_individuals` olur. Parametreler şema düzeyinde
+denetlenir. `allele_freq ∉ (0, 0.5]` veya `penetrance ∉ (0, 1]` ise `422 validation_error` döner.
 
 ## Mimari Kararlar (ADR)
 
@@ -372,17 +377,18 @@ tek ebeveyn, aynı anahtarın tekrarı, `MAX_INDIVIDUALS` (40) aşımı, `allele
   için Neon'un süresiz ücretsiz PostgreSQL katmanını `DATABASE_URL` ile bağlıyoruz.
 - **Gerekçe:** Veri teslimden sonra da korunuyor. Yerelde `docker compose up` aynı imajı
   yerel bir Postgres ile çalıştırıyor, böylece ortam farkı en aza iniyor.
-- **Sonuç / bedel:** Render ücretsiz servisi uykudan uyanırken 30–60 sn gecikme yaşanıyor
-  (ödev metninde kabul edilen durum). Frontend ilk yüklemede bir "sunucu uyanıyor"
-  göstergesi gösteriyor.
+- **Sonuç / bedel:** Render ücretsiz servisi uykudan uyanırken gecikme yaşanabilir.
+  İlk yüklemede `/health` yanıtı gecikirse frontend "sunucu uyanıyor" göstergesini açar.
 
 ### ADR-03: Frontend aynı süreçten statik olarak sunuluyor
 - **Bağlam:** Frontend'i ayrı bir platformda (ör. Vercel) barındırmak iki deploy, CORS
   yapılandırması ve iki canlı URL demek.
-- **Karar:** Multi-stage Dockerfile önce React uygulamasını derliyor, sonra `dist/`'i Python
-  imajına kopyalıyor; FastAPI `/api/*` dışındaki tüm yolları `index.html`'e yönlendiriyor.
+- **Karar:** Multi-stage Dockerfile önce React uygulamasını derleyip `dist/`'i Python imajına
+  kopyalıyor. FastAPI önce API ve sağlık yollarını eşleştiriyor. Öteki uygulama sayfalarına
+  GET isteği geldiğinde varsa derlemedeki dosyayı, yoksa React'in `index.html` dosyasını sunuyor.
 - **Gerekçe:** Tek URL, tek deploy, CORS yok, `SUBMISSION.json`'daki `live_url` ve
-  `health_endpoint` aynı sunucuda. Geliştirmede Vite dev sunucusu `/api`'yi backend'e proxy'liyor.
+  `health_endpoint` aynı sunucuda. Geliştirmede Vite dev sunucusu `/api` ve `/health`
+  isteklerini backend'e iletiyor.
 - **Sonuç / bedel:** Frontend'deki küçük bir değişiklik de tüm imajın yeniden derlenmesini
   gerektiriyor; proje boyutunda bu önemsiz.
 

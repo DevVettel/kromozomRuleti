@@ -1,8 +1,5 @@
 # Test ve Kalite Güvencesi Raporu — Kromozom Ruleti
 
-> Proje ilerledikçe güncellenir. "Test Sonuçları" bölümü teslimden önce son yeşil CI
-> koşusundan doldurulur.
-
 ## Test Stratejisi
 
 Test piramidinin ağırlığı **genetik motordadır**, çünkü ürünün doğruluğu orada yaşar ve
@@ -52,9 +49,9 @@ milisaniyeler içinde test edilebilir.
   cinsiyet-rol uyumsuzluğu, döngü) ayrı ayrı `422 invalid_pedigree` ve doğru `issues[].code` ile döner.
 - Altı modelin hiçbirinin tutmadığı bir soyağacı bile `200` döner, `best_mode: null` olur.
 - `tests/integration/test_performance.py`: 40 bireylik dört kuşaklı ailenin analizi ve iki
-  farklı çift için çocuk riski HTTP üzerinden **2 sn** bütçesinin altında kalmalı. Geliştirme
-  makinesinde (Apple Silicon) ölçülen: analiz ≈ 0.01 sn, çocuk riski ≈ 0.08–0.11 sn.
-  41. birey eklenince istek motor çalışmadan `422 too_many_individuals` ile reddedilir.
+  farklı çift için çocuk riski HTTP üzerinden **2 sn** bütçesinin altında kalmalı.
+  41. birey eklenince istek motor çalışmadan `422 invalid_pedigree` ile reddedilir.
+  `error.details.issues[].code` alanında `too_many_individuals` döner.
 
 **Uç durumlar (Faz 5, `tests/integration/test_edge_cases.py`):**
 - Bütün fenotipler bilinmiyorsa altı model de tutarlıdır ve her birinin sonsalı önselde
@@ -94,14 +91,14 @@ docker compose up --build
 
 ## Test Sonuçları
 
-Son yeşil CI koşusu: [#49590876147](https://github.com/DevVettel/kromozomRuleti/actions/runs/49590876147)
-(15 Aralık 2026, commit `0facec4`, PR #54). Üç iş de geçti: backend (Ruff + pytest, gerçek
-PostgreSQL 16 servisiyle), frontend (ESLint + `tsc` + Vitest + üretim derlemesi), Docker
-(imaj derlenir, `/health` ve kök sayfa yanıt verir). Teslimden önce son koşuyla yenilenecek.
+Rapor, PR #55 için 15 Aralık 2026'da `fc92469` commit'inde çalışan başarılı CI koşusuna
+dayanır. PostgreSQL 16 ile backend kontrolleri, frontend lint, tip denetimi, Vitest ve üretim
+derlemesi geçti. Docker imajı derlendi, `/health` ve kök sayfa yanıt verdi.
+[CI koşusu #49592679596](https://github.com/DevVettel/kromozomRuleti/actions/runs/49592679596)
 
 | Paket | Test sayısı | Geçen | Kapsam |
 | :--- | :-: | :-: | :-: |
-| `tests/unit` | 264 | 264 | `core/` %99 (yalnızca birim testleriyle) |
+| `tests/unit` | 264 | 264 | `core/` %99 (yerelde, yalnızca birim testleriyle) |
 | `tests/integration` | 97 | 97 | — |
 | **Backend toplam** | **361** | **361** | **%98** (`app`, 1265 deyimden 26'sı çalışmadı) |
 | frontend (Vitest, 12 dosya) | 98 | 98 | ölçülmüyor |
@@ -118,8 +115,8 @@ uygulama kodunu etkilemiyor.
 | `main.py` | 24–34 | `lifespan`: testler `TestClient`'ı bağlam yöneticisi olmadan kullandığı için açılışta tablo kurma ve kapanış yolu koşmuyor; tablolar test fikstüründe kuruluyor |
 | `main.py` | 57–58 | Genel `500` işleyicisi; bilerek hata fırlatan bir uç yok |
 | `db/session.py` | 67–70, 78–80 | SQLite dalı: CI Postgres'e karşı koştuğu için çalışmıyor (yerelde ise Postgres dalı çalışmıyor) |
-| `core/roulette.py` | 147–148, 152 | Rulette `too_complex` ve boş ortak dağılım: analiz aşamasında daha önce yakalanan savunma dalları |
-| `api/errors.py`, `core/constraints.py`, `core/likelihood.py`, `core/modes.py`, `core/risk.py` | birer satır | Pratikte ulaşılamayan savunma dalları (ör. tanımsız HTTP hatası, geçersiz genotip) |
+| `core/roulette.py` | 147–148, 152 | CI vakalarında ortak ebeveyn dağılımı boş kalmadı ve sayım sınırı aşılmadı |
+| `api/errors.py`, `core/constraints.py`, `core/likelihood.py`, `core/modes.py`, `core/risk.py` | birer satır | CI vakalarında tetiklenmeyen savunma dalları (ör. tanımsız HTTP hatası, geçersiz genotip) |
 
 Ölçülen süreler (geliştirme makinesi, Apple Silicon): 40 bireylik dört kuşaklı ailenin
 analizi ≈ 2 ms (AR için 442, XLR için 173 sayım durumu); eksik penetranslı 32 bireylik geniş
@@ -127,11 +124,10 @@ ailede ≈ 31 ms (en çok AD, ≈ 11.500 durum). İki de `MAX_STATES` (200.000) 
 
 ## Bilinen Kısıtlar
 
-- **Üstel en kötü durum.** Tam sayım, fenotipi bilinmeyen çok sayıda birey içeren büyük
-  soyağaçlarında üstel büyüyebilir. `MAX_INDIVIDUALS = 40` ve `MAX_STATES` sınırları bunu
-  `too_complex` sonucuna çevirir. Ders kitabı ölçeğinde (≤ 40 birey, eksik penetrans dahil)
-  sayım sınırın çok altında kalıyor; fenotipi çoğunlukla bilinmeyen, birbirine çok bağlı büyük
-  ailelerde yine `too_complex` görülebilir.
+- **Üstel en kötü durum.** İstek, varsayılan 40 birey sınırını aştığında motor çalışmadan
+  `422 invalid_pedigree` döner. Sınırın içindeki soyağaçlarında da tam sayım üstel büyüyebilir.
+  Sayım `MAX_STATES` sınırını aşarsa ilgili model analiz ve risk yanıtında `too_complex`
+  olur. Test edilen 40 bireylik ve eksik penetranslı 32 bireylik örnekler bu sınırın altında kaldı.
 - **Model varsayımları test kapsamını sınırlar.** De novo mutasyon, heteroplazmi, yaşa bağlı
   penetrans modellenmediği için bu durumlar test edilmez (PRD → Kapsam Dışı).
 - **Canlı ortam henüz doğrulanmadı.** Render + Neon deploy'u (#7) tamamlanana kadar `/health`
