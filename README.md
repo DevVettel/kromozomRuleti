@@ -49,6 +49,10 @@ cp .env.example .env
 uvicorn app.main:app --reload --app-dir src/backend
 ```
 
+Yerel backend kayıtları depo kökündeki `.kromozom.sqlite3` dosyasında tutar.
+`http://127.0.0.1:8000/health` yanıtında `"database": "ok"` ile bağlantıyı doğrulayabilirsin.
+Mevcut `.env` dosyanı kullanıyorsan yerel veritabanı seçimini `DATABASE_URL` belirler.
+
 **Frontend (ayrı terminalde):**
 
 ```bash

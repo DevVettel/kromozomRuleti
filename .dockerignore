@@ -2,6 +2,7 @@
 .github
 .env
 .env.*
+.kromozom.sqlite3*
 .venv
 venv
 **/__pycache__
