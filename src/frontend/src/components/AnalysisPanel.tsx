@@ -86,6 +86,15 @@ export function AnalysisPanel({ pedigree, params, onHighlight }: AnalysisPanelPr
   const stale = run !== null && (run.pedigree !== pedigree || run.params !== params);
   // Soyağacı değişince vurgu temizlenir; bayat sonuçta hiçbir gerekçe basılı görünmemeli.
   const activeViolation = stale ? null : selectedViolation;
+  const modes = run?.response.modes ?? [];
+  const incomplete = modes.some((result) => result.status === "too_complex");
+  const best = modes.find((result) => result.mode === run?.response.best_mode);
+  const bestPercent = best?.posterior == null ? null : formatPercent(best.posterior);
+  // Aynı yüzdeyi gösteren tutarlı modellerden birine tek başına üstünlük atfetme.
+  const showBest = !incomplete && bestPercent !== null && modes.filter(
+    (result) => result.status === "consistent" && result.posterior !== null &&
+      formatPercent(result.posterior) === bestPercent,
+  ).length === 1;
 
   const analyze = async () => {
     setLoading(true);
@@ -168,13 +177,18 @@ export function AnalysisPanel({ pedigree, params, onHighlight }: AnalysisPanelPr
               <ModeCard
                 key={result.mode}
                 result={result}
-                isBest={result.mode === run.response.best_mode}
+                isBest={showBest && result.mode === best?.mode}
                 activeViolation={activeViolation}
                 onViolation={selectViolation}
               />
             ))}
           </div>
-          {run.response.best_mode === null && (
+          {incomplete && (
+            <p className="panel-hint">
+              Bazı modeller hesaplanamadı. Olasılıklar hesaplanabilen tutarlı modeller içindir.
+            </p>
+          )}
+          {run.response.best_mode === null && !incomplete && (
             <p className="panel-hint">
               Hiçbir model bu soyağacını açıklayamıyor. Fenotipleri ve ebeveyn bağlarını kontrol edin.
             </p>
