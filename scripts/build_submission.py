@@ -1,6 +1,7 @@
 """Ödevin üç teslim dosyasını bir Git sürümünden ve özel ekip bilgilerinden paketle."""
 
 import argparse
+import base64
 import io
 import json
 import re
@@ -139,10 +140,16 @@ def build_submission(output: Path, student_ids: dict[str, str] | None = None) ->
             name = Path(path).name
             if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
                 raise ValueError(f"Git sürümündeki ortam dosyasını kaldır: {path}")
-            try:
-                content = source.read(path).decode("utf-8")
-            except UnicodeDecodeError as error:
-                raise ValueError(f"Paket yalnızca UTF-8 metin dosyaları içerir: {path}") from error
+            data = source.read(path)
+            if Path(path).suffix.lower() == ".webp":
+                content = "[WebP / Base64]\n" + base64.encodebytes(data).decode("ascii").rstrip()
+            else:
+                try:
+                    content = data.decode("utf-8")
+                except UnicodeDecodeError as error:
+                    raise ValueError(
+                        f"Paket yalnızca UTF-8 metin ve WebP içerir: {path}"
+                    ) from error
             bundle.append(f"\n===== {path} =====\n{content}\n")
 
     history = git("log", "--pretty=format:%h | %ad | %an | %s", "--date=short", "--stat", commit)

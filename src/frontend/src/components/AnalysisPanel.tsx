@@ -171,6 +171,9 @@ export function AnalysisPanel({ pedigree, params, onHighlight }: AnalysisPanelPr
           <p className="panel-hint">
             Bir gerekçeye tıklayınca ilgili birey çizimde <span className="key-violation">kırmızı</span>,
             bağlantılı bireyler <span className="key-related">turuncu</span> çerçevelenir.
+            {activeViolation && (
+              <> <a href="#editor-title">Vurguyu çizimde gör ↑</a></>
+            )}
           </p>
           <div className={`mode-grid${stale ? " mode-grid--stale" : ""}`}>
             {run.response.modes.map((result) => (

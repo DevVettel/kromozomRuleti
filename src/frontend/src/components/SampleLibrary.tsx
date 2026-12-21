@@ -49,7 +49,9 @@ export function SampleLibrary({ onLoad }: SampleLibraryProps) {
 
   return (
     <section className="samples" aria-labelledby="samples-title">
+      <div className="sample-icon" aria-hidden="true"><span /></div>
       <h2 id="samples-title">Örnek kütüphanesi</h2>
+      <p className="panel-hint">Hazır bir ders kitabı vakasını editöre yükleyip incele.</p>
       {samples === null && errors.length === 0 && <p role="status">Örnekler yükleniyor…</p>}
       {samples !== null && (
         <div className="samples-row">
@@ -64,8 +66,8 @@ export function SampleLibrary({ onLoad }: SampleLibraryProps) {
               ))}
             </select>
           </label>
-          <button type="button" disabled={!chosen || loading} onClick={() => void load()}>
-            {loading ? "Yükleniyor…" : "Editöre yükle"}
+          <button className="primary" type="button" disabled={!chosen || loading} onClick={() => void load()}>
+            {loading ? "Yükleniyor…" : "Editöre yükle"} <span aria-hidden="true">→</span>
           </button>
         </div>
       )}

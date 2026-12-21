@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, errorMessages } from "./api";
 import { fromApiPedigree } from "./api/mapping";
 import { DEFAULT_PARAMS, type AnalysisParams } from "./api/types";
+import heroArtwork from "./assets/kalitim-hero.webp";
 import { AnalysisPanel } from "./components/AnalysisPanel";
 import type { ChartHighlight } from "./components/PedigreeChart";
 import { ParamsPanel } from "./components/ParamsPanel";
@@ -100,16 +101,41 @@ export function App() {
 
   return (
     <>
-      {/* CLAUDE.md §1: eğitim amaçlı uyarı arayüzde her zaman görünür kalır (sayfa kaysa da). */}
+      <a className="skip-link" href="#editor-title">Soyağacına geç</a>
+      <header className="site-header" id="baslangic">
+        <div className="site-header__inner">
+          <a className="brand" href="#baslangic">
+            <span className="pedigree-mark" aria-hidden="true"><i /><i /><i /></span>
+            Kromozom <span>Ruleti</span>
+          </a>
+          <nav className="site-nav" aria-label="Çalışma alanı">
+            <a href="#editor-title">Soyağacı</a>
+            <a href="#analysis-title">Analiz</a>
+            <a href="#risk-title">Risk</a>
+            <a href="#roulette-title">Rulet</a>
+          </nav>
+          <a className="header-save" href="#save-title">
+            Kaydet ve paylaş <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+      {/* Eğitim uyarısı sayfa kaydırılırken görünür kalır. */}
       <p className="disclaimer" role="note">
+        <span className="disclaimer__icon" aria-hidden="true">i</span>
         {EDUCATIONAL_DISCLAIMER}
       </p>
       <main className="app">
-        <h1>Kromozom Ruleti</h1>
-        <p>
-          Soyağacını çiz, hangi kalıtım modellerinin mümkün olduğunu gerekçesiyle gör, sonraki
-          çocuğun riskini hesapla.
-        </p>
+        <section className="hero" aria-labelledby="page-title">
+          <img className="hero__art" src={heroArtwork} alt="" fetchPriority="high" />
+          <div className="hero__content">
+            <h1 id="page-title">Soyağacını çiz,<br /><span>kalıtımı keşfet.</span></h1>
+            <p>Altı kalıtım modelini karşılaştır, çocuk riskini hesapla ve sonuçları ruletle simüle et.</p>
+            <div className="hero__actions">
+              <a href="#editor-title">Soyağacına başla <span aria-hidden="true">↓</span></a>
+              <a href="#samples-title">Örnekleri aç <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </section>
         <ServerStatusBanner />
         {opening && <p role="status">Paylaşılan soyağacı açılıyor…</p>}
         {openErrors.length > 0 && (
@@ -120,33 +146,45 @@ export function App() {
             ))}
           </div>
         )}
-        <SampleLibrary
-          onLoad={(next, nextParams) => {
-            userTookOver.current = true;
-            loadDocument(next, nextParams, null);
-          }}
-        />
-        <PedigreeEditor
-          pedigree={pedigree}
-          onChange={editPedigree}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          highlight={highlight ?? undefined}
-        />
-        <ParamsPanel params={params} onChange={setParams} />
+        <div className="workspace">
+          <PedigreeEditor
+            pedigree={pedigree}
+            onChange={editPedigree}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            highlight={highlight ?? undefined}
+          />
+          <aside className="workspace-sidebar" aria-label="Örnekler ve model ayarları">
+            <SampleLibrary
+              onLoad={(next, nextParams) => {
+                userTookOver.current = true;
+                loadDocument(next, nextParams, null);
+                document.getElementById("editor-title")?.focus();
+              }}
+            />
+            <ParamsPanel params={params} onChange={setParams} />
+          </aside>
+        </div>
         <AnalysisPanel
           key={`analysis-${documentId}`}
           pedigree={pedigree}
           params={params}
           onHighlight={setHighlight}
         />
-        <RiskPanel key={`risk-${documentId}`} pedigree={pedigree} params={params} selectedId={selectedId} />
-        <RoulettePanel
-          key={`roulette-${documentId}`}
-          pedigree={pedigree}
-          params={params}
-          selectedId={selectedId}
-        />
+        <div className="prediction-panels">
+          <RiskPanel
+            key={`risk-${documentId}`}
+            pedigree={pedigree}
+            params={params}
+            selectedId={selectedId}
+          />
+          <RoulettePanel
+            key={`roulette-${documentId}`}
+            pedigree={pedigree}
+            params={params}
+            selectedId={selectedId}
+          />
+        </div>
         <SavePanel
           key={`save-${documentId}`}
           pedigree={pedigree}
