@@ -132,6 +132,10 @@ export function AnalysisPanel({ pedigree, params, onHighlight }: AnalysisPanelPr
         </button>
       </div>
 
+      <p className="visually-hidden" role="status" aria-atomic="true">
+        {loading ? "Analiz ediliyor…" : run && !stale ? "Kalıtım modeli analizi tamamlandı." : ""}
+      </p>
+
       {errors.length > 0 && (
         <div className="editor-error" role="alert">
           {errors.map((message) => (

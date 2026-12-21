@@ -208,7 +208,9 @@ export function RiskPanel({ pedigree, params, selectedId }: RiskPanelProps) {
         </div>
       </div>
 
-      {loading && <p role="status">Hesaplanıyor…</p>}
+      <p className={loading ? undefined : "visually-hidden"} role="status" aria-atomic="true">
+        {loading ? "Hesaplanıyor…" : run && !stale ? "Risk hesabı tamamlandı." : ""}
+      </p>
 
       {errors.length > 0 && (
         <div className="editor-error" role="alert">
