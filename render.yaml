@@ -1,0 +1,23 @@
+# Render Blueprint: canlı servisin tanımı (ADR-02). Kurulum adımları README → "Canlıya Alma".
+services:
+  - type: web
+    name: kromozom-ruleti
+    runtime: docker
+    # Belirtilmezse Render ücretli plan seçer.
+    plan: free
+    # Oluşturulduktan sonra değiştirilemez; Neon veritabanı da aynı bölgede açılmalı.
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    # main'e birleştirme, CI yeşilse otomatik yayına alınır.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Sır: değeri depoda tutulmaz, kurulumda Render panelinde sorulur.
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: MAX_INDIVIDUALS
+        value: "40"

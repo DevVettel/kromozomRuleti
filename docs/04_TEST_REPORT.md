@@ -1,8 +1,5 @@
 # Test ve Kalite Güvencesi Raporu — Kromozom Ruleti
 
-> Proje ilerledikçe güncellenir. "Test Sonuçları" bölümü teslimden önce son yeşil CI
-> koşusundan doldurulur.
-
 ## Test Stratejisi
 
 Test piramidinin ağırlığı **genetik motordadır**, çünkü ürünün doğruluğu orada yaşar ve
@@ -13,7 +10,7 @@ milisaniyeler içinde test edilebilir.
 | :--- | :--- | :--- | :--- |
 | Birim — motor | pytest | `tests/unit/` | Kısıt yayılımı, olabilirlik, sonsal, risk, rulet, yapısal doğrulama |
 | Entegrasyon — API + DB | pytest + FastAPI TestClient + PostgreSQL | `tests/integration/` | Uç noktaların HTTP sözleşmesi, hata kodları, kalıcılık |
-| Birim — frontend | Vitest | `src/frontend/src/**/*.test.ts` | Soyağacı yerleşim algoritması, API tipleri |
+| Birim — frontend | Vitest | `src/frontend/src/**/*.test.ts` | Yerleşim algoritması, editör işlemleri, API istemcisi ve sözleşme, rulet çarkı, paylaşım bağlantısı, SVG dışa aktarma |
 | Statik analiz | Ruff, ESLint, `tsc --noEmit` | CI | Stil, olası hatalar, tip güvenliği |
 
 **Motor testlerinin dört türü:**
@@ -52,9 +49,19 @@ milisaniyeler içinde test edilebilir.
   cinsiyet-rol uyumsuzluğu, döngü) ayrı ayrı `422 invalid_pedigree` ve doğru `issues[].code` ile döner.
 - Altı modelin hiçbirinin tutmadığı bir soyağacı bile `200` döner, `best_mode: null` olur.
 - `tests/integration/test_performance.py`: 40 bireylik dört kuşaklı ailenin analizi ve iki
-  farklı çift için çocuk riski HTTP üzerinden **2 sn** bütçesinin altında kalmalı. Geliştirme
-  makinesinde (Apple Silicon) ölçülen: analiz ≈ 0.01 sn, çocuk riski ≈ 0.08–0.11 sn.
-  41. birey eklenince istek motor çalışmadan `422 too_many_individuals` ile reddedilir.
+  farklı çift için çocuk riski HTTP üzerinden **2 sn** bütçesinin altında kalmalı.
+  41. birey eklenince istek motor çalışmadan `422 invalid_pedigree` ile reddedilir.
+  `error.details.issues[].code` alanında `too_many_individuals` döner.
+
+**Uç durumlar (Faz 5, `tests/integration/test_edge_cases.py`):**
+- Bütün fenotipler bilinmiyorsa altı model de tutarlıdır ve her birinin sonsalı önselde
+  (1/6) kalır; eşitlikte `best_mode` sabit sıradaki ilk model (`AD`) olur. Çocuk riski ve
+  rulet bu ailede de çalışır.
+- Tek kişilik soyağacı (erkek/kadın, etkilenmiş/etkilenmemiş) `200` ile analiz edilir.
+- Hiçbir modelin tutmadığı aile: analiz `200` ve `best_mode: null`, risk `average: null`,
+  rulet `422 no_consistent_mode`.
+- Eksik penetranslı (%80) 32 bireylik geniş aile `too_complex` vermeden çözülür. Bu test,
+  dışarıdan evlenen kurucuların sıralamasındaki hatayı (YZ günlüğü, Vaka 6) geri gelirse yakalar.
 
 ## Çalıştırma Komutları
 
@@ -84,24 +91,47 @@ docker compose up --build
 
 ## Test Sonuçları
 
-_Teslimden önce son yeşil CI koşusundan doldurulacak._
+Rapor, PR #55 için 15 Aralık 2026'da `fc92469` commit'inde çalışan başarılı CI koşusuna
+dayanır. PostgreSQL 16 ile backend kontrolleri, frontend lint, tip denetimi, Vitest ve üretim
+derlemesi geçti. Docker imajı derlendi, `/health` ve kök sayfa yanıt verdi.
+[CI koşusu #49592679596](https://github.com/DevVettel/kromozomRuleti/actions/runs/49592679596)
 
 | Paket | Test sayısı | Geçen | Kapsam |
 | :--- | :-: | :-: | :-: |
-| `tests/unit` | — | — | — |
-| `tests/integration` | — | — | — |
-| frontend (Vitest) | — | — | — |
+| `tests/unit` | 264 | 264 | `core/` %99 (yerelde, yalnızca birim testleriyle) |
+| `tests/integration` | 97 | 97 | — |
+| **Backend toplam** | **361** | **361** | **%98** (`app`, 1265 deyimden 26'sı çalışmadı) |
+| frontend (Vitest, 12 dosya) | 98 | 98 | ölçülmüyor |
 
-Son CI koşusu: _(link)_
+Statik analiz: `ruff check` ve `ruff format --check` temiz; ESLint ve `tsc --noEmit` hatasız.
+Pytest tek bir uyarı veriyor: Starlette'in `TestClient`'ı `httpx` ile kullanmayı
+kullanımdan kaldırıyor (`StarletteDeprecationWarning`). Bu bir test bağımlılığı uyarısı,
+uygulama kodunu etkilemiyor.
+
+**Kapsam dışında kalan satırlar** (backend, CI koşusu):
+
+| Dosya | Satır | Neden çalışmadı |
+| :--- | :--- | :--- |
+| `main.py` | 24–34 | `lifespan`: testler `TestClient`'ı bağlam yöneticisi olmadan kullandığı için açılışta tablo kurma ve kapanış yolu koşmuyor; tablolar test fikstüründe kuruluyor |
+| `main.py` | 57–58 | Genel `500` işleyicisi; bilerek hata fırlatan bir uç yok |
+| `db/session.py` | 67–70, 78–80 | SQLite dalı: CI Postgres'e karşı koştuğu için çalışmıyor (yerelde ise Postgres dalı çalışmıyor) |
+| `core/roulette.py` | 147–148, 152 | CI vakalarında ortak ebeveyn dağılımı boş kalmadı ve sayım sınırı aşılmadı |
+| `api/errors.py`, `core/constraints.py`, `core/likelihood.py`, `core/modes.py`, `core/risk.py` | birer satır | CI vakalarında tetiklenmeyen savunma dalları (ör. tanımsız HTTP hatası, geçersiz genotip) |
+
+Ölçülen süreler (geliştirme makinesi, Apple Silicon): 40 bireylik dört kuşaklı ailenin
+analizi ≈ 2 ms (AR için 442, XLR için 173 sayım durumu); eksik penetranslı 32 bireylik geniş
+ailede ≈ 31 ms (en çok AD, ≈ 11.500 durum). İki de `MAX_STATES` (200.000) sınırının çok altında.
 
 ## Bilinen Kısıtlar
 
-- **Üstel en kötü durum.** Tam sayım, fenotipi bilinmeyen çok sayıda birey içeren büyük
-  soyağaçlarında üstel büyüyebilir. `MAX_INDIVIDUALS = 40` ve `MAX_STATES` sınırları bunu
-  `too_complex` sonucuna çevirir; bu sınırın davranışı test edilir ama "gerçekçi büyük aile"
-  performansı ölçülmez.
+- **Üstel en kötü durum.** İstek, varsayılan 40 birey sınırını aştığında motor çalışmadan
+  `422 invalid_pedigree` döner. Sınırın içindeki soyağaçlarında da tam sayım üstel büyüyebilir.
+  Sayım `MAX_STATES` sınırını aşarsa ilgili model analiz ve risk yanıtında `too_complex`
+  olur. Test edilen 40 bireylik ve eksik penetranslı 32 bireylik örnekler bu sınırın altında kaldı.
 - **Model varsayımları test kapsamını sınırlar.** De novo mutasyon, heteroplazmi, yaşa bağlı
   penetrans modellenmediği için bu durumlar test edilmez (PRD → Kapsam Dışı).
+- **Canlı ortam henüz doğrulanmadı.** Render + Neon deploy'u (#7) tamamlanana kadar `/health`
+  yalnızca CI'daki Docker konteynerinde ve yerelde denetleniyor.
 - **Arayüz uçtan uca (E2E) testi yok.** Editör etkileşimleri (sürükleme, seçme) otomatik test
   edilmiyor; yerleşim algoritması saf fonksiyon olarak test ediliyor, etkileşim demo
   öncesi elle kontrol listesiyle doğrulanıyor.
