@@ -81,22 +81,26 @@ export function PedigreeEditor({
 
   return (
     <section className="editor" aria-labelledby="editor-title">
-      <h2 id="editor-title" ref={titleRef} tabIndex={-1}>Soyağacı</h2>
+      <div className="panel-header">
+        <h2 id="editor-title" ref={titleRef} tabIndex={-1}>Soyağacı editörü</h2>
+        <span className="editor-count">
+          <strong>{pedigree.individuals.length}</strong> / {MAX_INDIVIDUALS} birey
+        </span>
+      </div>
 
       <div className="editor-toolbar" role="group" aria-label="Kurucu birey ekle ve çizimi indir">
-        <span>Kurucu ekle:</span>
-        <button type="button" onClick={() => apply(addFounder(pedigree, "M"), true)}>
-          Erkek
-        </button>
-        <button type="button" onClick={() => apply(addFounder(pedigree, "F"), true)}>
-          Kadın
-        </button>
-        <button type="button" onClick={() => apply(addFounder(pedigree, "U"), true)}>
-          Cinsiyeti bilinmiyor
-        </button>
-        <span className="editor-count">
-          {pedigree.individuals.length}/{MAX_INDIVIDUALS} birey
-        </span>
+        <div className="founder-actions">
+          <span>Kurucu ekle</span>
+          <button type="button" onClick={() => apply(addFounder(pedigree, "M"), true)}>
+            <i className="pedigree-key" aria-hidden="true" /> Erkek
+          </button>
+          <button type="button" onClick={() => apply(addFounder(pedigree, "F"), true)}>
+            <i className="pedigree-key pedigree-key--circle" aria-hidden="true" /> Kadın
+          </button>
+          <button type="button" onClick={() => apply(addFounder(pedigree, "U"), true)}>
+            <i className="pedigree-key pedigree-key--diamond" aria-hidden="true" /> Cinsiyeti bilinmiyor
+          </button>
+        </div>
         <ExportButtons pedigree={pedigree} />
       </div>
 
@@ -197,6 +201,12 @@ export function PedigreeEditor({
           </aside>
         )}
       </div>
+      <ul className="pedigree-legend" aria-label="Soyağacı sembolleri">
+        <li><i className="pedigree-key" aria-hidden="true" /> Erkek</li>
+        <li><i className="pedigree-key pedigree-key--circle" aria-hidden="true" /> Kadın</li>
+        <li><i className="pedigree-key pedigree-key--diamond" aria-hidden="true" /> Cinsiyeti bilinmiyor</li>
+        <li><i className="pedigree-key pedigree-key--filled" aria-hidden="true" /> Etkilenmiş</li>
+      </ul>
     </section>
   );
 }

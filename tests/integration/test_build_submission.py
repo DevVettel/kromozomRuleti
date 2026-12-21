@@ -1,3 +1,4 @@
+import base64
 import json
 import shutil
 import subprocess
@@ -180,3 +181,19 @@ def test_build_submission_keeps_private_student_ids_out_of_source_bundle(
         assert student_id.encode() not in archive.read("repo_bundle.txt")
         assert student_id.encode() not in archive.read("git_history.txt")
     assert json.loads(manifest.read_bytes())["team_members"][0]["student_id"] is None
+
+
+def test_build_submission_keeps_webp_assets_in_the_text_bundle(submission_repo: Path) -> None:
+    asset = "src/frontend/src/assets/banner.webp"
+    image = b"RIFF\x04\x00\x00\x00WEBP\xff"
+    path = submission_repo / asset
+    path.parent.mkdir(parents=True)
+    path.write_bytes(image)
+
+    result = build_package(submission_repo)
+
+    assert result.returncode == 0, result.stderr
+    with ZipFile(submission_repo / "Teslim.zip") as archive:
+        bundle = archive.read("repo_bundle.txt").decode()
+        encoded = bundle.split(f"===== {asset} =====\n[WebP / Base64]\n", 1)[1]
+        assert base64.b64decode(encoded.split("\n\n", 1)[0]) == image

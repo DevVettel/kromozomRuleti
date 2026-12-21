@@ -20,6 +20,8 @@
 
 Paket yalnızca `SUBMISSION.json`, `repo_bundle.txt` ve `git_history.txt` dosyalarını içerir.
 Komut dosyaları çalıştırıldığı andaki `HEAD` commit'inden hazırlar ve mevcut bir ZIP'in üzerine
-yazmaz. Öğrenci numaralarını yalnızca özel teslim paketindeki `SUBMISSION.json` dosyasına ekler. Paketleyici, zorunlu depo dosyalarını ve `SUBMISSION.json` alanlarını denetler. Üç demo
+yazmaz. Öğrenci numaralarını yalnızca özel teslim paketindeki `SUBMISSION.json` dosyasına ekler.
+WebP görselleri `repo_bundle.txt` içinde Base64 biçiminde saklanır.
+Paketleyici, zorunlu depo dosyalarını ve `SUBMISSION.json` alanlarını denetler. Üç demo
 zaman damgasını `MM:SS` biçiminde gir (örneğin `01:40`). Bağlantıların erişilebilirliğini 1–3.
 adımlarda kontrol et. Paketi teslim etmeden önce arşivdeki dosyaları açıp içeriğini kontrol et.

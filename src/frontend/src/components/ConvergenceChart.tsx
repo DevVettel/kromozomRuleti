@@ -33,7 +33,7 @@ export function ConvergenceChart({ items: children, expectedAffected }: Converge
   const affectedSoFar = (i: number) => children.slice(0, i + 1).filter((c) => c.affected).length;
 
   return (
-    <figure className="convergence">
+    <figure className="convergence" tabIndex={0} aria-label="Yakınsama grafiği">
       <div className="convergence__plot">
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}

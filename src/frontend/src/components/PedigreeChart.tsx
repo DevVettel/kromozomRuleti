@@ -116,7 +116,13 @@ export function PedigreeChart({ pedigree, selectedId, onSelect, highlight }: Ped
   const layout = result.layout;
 
   if (layout.nodes.size === 0) {
-    return <p className="pedigree-empty">Soyağacı boş. Başlamak için bir kurucu birey ekleyin.</p>;
+    return (
+      <div className="pedigree-empty">
+        <span className="pedigree-mark pedigree-mark--empty" aria-hidden="true"><i /><i /><i /></span>
+        <strong>Soyağacın burada görünecek</strong>
+        <p>Bir kurucu birey ekle veya kütüphaneden bir örnek seç.</p>
+      </div>
+    );
   }
 
   const handleKey = (event: KeyboardEvent, id: string) => {
