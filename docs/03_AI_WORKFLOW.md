@@ -103,3 +103,23 @@ davranış değişmez. Mimari kararlar `docs/02_ARCHITECTURE.md` içindeki ADR'l
   Akış yerelde gerçek backend'le tarayıcıda uçtan uca denendi.
 - **Ders:** Mock'a karşı yazılan testler yalnızca mock'u doğrular. Mock verisi sözleşmenin
   tek kaynağından (burada backend fixture'ları) türetilmeli ve kayma otomatik yakalanmalı.
+
+### Vaka 6 — Docstring'in anlattığını yapmayan sıralama
+- **Ne oldu:** YZ, olabilirlik sayımını yazarken (#9) `_parents_first` fonksiyonunun
+  docstring'ine ve `02_ARCHITECTURE.md`'ye "dışarıdan evlenen kurucu ilk çocuğundan hemen
+  önce atanır" diye yazdı. Kod ise bütün kurucuları kuşak 0 sayıp sıranın başına yığıyordu;
+  önbellek anahtarı olan sınır, kurucu sayısı kadar uzuyordu. Sonuçlar doğruydu, yalnızca
+  sayım gereğinden pahalıydı. Bu yüzden kaba kuvvetle çapraz doğrulama testi geçti: rastgele
+  küçük ailelerde sınır hiçbir zaman `MAX_STATES`'e yaklaşmıyordu.
+- **Neden önemli:** Hata yalnızca performans gibi görünse de kullanıcıya yanlış sonuç
+  gösteriyordu. Eksik penetranslı 32 bireylik bir ailede AD ve AR `too_complex` dönüyor,
+  sonsal kalan modellere bölündüğü için ekranda **XLD %99,98** çıkıyordu; doğrusu XLD %72,
+  AD %25, AR %2.
+- **Tespit ve düzeltme:** #28'in uç durum taramasında geniş bir aile bilerek denendi ve
+  774 ms süren analiz fark edildi. Sıra yazdırılınca docstring ile kodun ayrıştığı görüldü.
+  Çocuklu kurucuların atanması ilk çocuklarına bırakıldı (#54); aynı aile 31 ms'de, bütün
+  modeller çözülerek bitiyor. Düzeltme geri alınınca kırılan iki test eklendi (sınırın kısa
+  kaldığını ve geniş ailenin `too_complex` olmadığını denetleyen).
+- **Ders:** YZ'nin yazdığı docstring kodun ne yaptığını değil, ne yapması gerektiğini
+  anlatabilir. Doğruluk testleri tek başına yetmez; "sonuç doğru ama yanlış yoldan" hataları
+  için ara durumu (burada sınır uzunluğu) doğrudan ölçen bir test gerekir.
