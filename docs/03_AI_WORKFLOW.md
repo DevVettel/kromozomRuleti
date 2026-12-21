@@ -8,7 +8,7 @@
 | Araç | Kim kullandı | Ne için |
 | :--- | :--- | :--- |
 | Claude Code (CLI) | Ekip | Proje fikri, PRD/mimari dokümanları, `CLAUDE.md` kural dosyası, iskelet |
-| _(eklenecek: Cursor / Copilot vb.)_ | | |
+| OpenAI Codex | Enes | Katkı kılavuzu ve teslim paketinin otomasyonu |
 
 **Bağlam yönetimi:** Tüm araçlar kökteki `CLAUDE.md` dosyasını proje sözleşmesi olarak okur
 (`AGENTS.md` aynı dosyaya yönlendirir). Kurallar tek yerde tutulduğu için araç değiştirildiğinde
@@ -28,9 +28,13 @@ davranış değişmez. Mimari kararlar `docs/02_ARCHITECTURE.md` içindeki ADR'l
 - **Sonuç:** Kalıtım modeli çıkarımı seçildi; hata senaryosu uydurma bir validasyon değil,
   genetiğin kendi kuralı ("iki etkilenmemiş ebeveynden dominant etkilenmiş çocuk olmaz").
 
-### 2. _(geliştirme sırasında eklenecek)_
-
-### 3. _(geliştirme sırasında eklenecek)_
+### 2. Sıradaki teslim işini belirleme
+- **Prompt:** “Önce pull yap sonra sıradaki işi planlayıp uygula.”
+- **Süreç:** Codex, açık işlerle PR'ları karşılaştırdı. Test raporu, mobil görünüm, demo senaryosu ve
+  Render yapılandırması için PR bulunduğunu görünce teslim paketinin yerelde yapılabilen kısmına
+  geçti. Ödevdeki ZIP içeriğini ve `main` dalının son başarılı CI koşusunu doğruladı.
+- **Sonuç:** Teslim dosyaları aynı Git sürümünden üretilebilir. Paketleme komutu yer tutucu bağlantı
+  içeren bir ZIP oluşturmadan hata verir.
 
 ## YZ Hataları ve İnsan Müdahalesi
 
