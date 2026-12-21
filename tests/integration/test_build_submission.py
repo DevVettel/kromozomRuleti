@@ -10,6 +10,8 @@ import pytest
 
 @pytest.fixture
 def submission_repo(tmp_path: Path) -> Path:
+    tmp_path = tmp_path / "repo"
+    tmp_path.mkdir()
     subprocess.run(["git", "init", "--quiet", "--template="], cwd=tmp_path, check=True)
     script = "scripts/build_submission.py"
     project_root = Path(__file__).resolve().parents[2]
@@ -59,7 +61,7 @@ def submission_repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def build_package(repo: Path) -> subprocess.CompletedProcess[str]:
+def build_package(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     subprocess.run(["git", "add", "--all"], cwd=repo, check=True)
     subprocess.run(
         [
@@ -79,7 +81,7 @@ def build_package(repo: Path) -> subprocess.CompletedProcess[str]:
         check=True,
     )
     return subprocess.run(
-        [sys.executable, "scripts/build_submission.py", "Teslim.zip"],
+        [sys.executable, "scripts/build_submission.py", "Teslim.zip", *args],
         cwd=repo,
         capture_output=True,
         text=True,
@@ -94,6 +96,11 @@ def build_package(repo: Path) -> subprocess.CompletedProcess[str]:
         ("tech_stack", "Python", "tech_stack"),
         ("ai_tools_used", [], "ai_tools_used"),
         ("team_members", [{"name": "Örnek Öğrenci"}], "team_members[0].student_id"),
+        (
+            "team_members",
+            [{"name": "Örnek Öğrenci", "student_id": None, "github_username": "example"}],
+            "--student-ids",
+        ),
         ("demo_timestamps", {}, "demo_timestamps.live_product_walkthrough"),
         (
             "demo_timestamps",
@@ -150,3 +157,26 @@ def test_build_submission_accepts_assignment_alternatives(submission_repo: Path)
     with ZipFile(submission_repo / "Teslim.zip") as archive:
         assert set(archive.namelist()) == {"SUBMISSION.json", "repo_bundle.txt", "git_history.txt"}
         assert archive.read("SUBMISSION.json") == (submission_repo / "SUBMISSION.json").read_bytes()
+
+
+def test_build_submission_keeps_private_student_ids_out_of_source_bundle(
+    submission_repo: Path, tmp_path: Path
+) -> None:
+    manifest = submission_repo / "SUBMISSION.json"
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["team_members"][0]["student_id"] = None
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+
+    student_id = "123456789"
+    student_ids = tmp_path / "private-student-ids.json"
+    student_ids.write_text(json.dumps({"example": student_id}), encoding="utf-8")
+
+    result = build_package(submission_repo, "--student-ids", str(student_ids))
+
+    assert result.returncode == 0, result.stderr
+    with ZipFile(submission_repo / "Teslim.zip") as archive:
+        packaged_manifest = json.loads(archive.read("SUBMISSION.json"))
+        assert packaged_manifest["team_members"][0]["student_id"] == student_id
+        assert student_id.encode() not in archive.read("repo_bundle.txt")
+        assert student_id.encode() not in archive.read("git_history.txt")
+    assert json.loads(manifest.read_bytes())["team_members"][0]["student_id"] is None

@@ -1,4 +1,4 @@
-"""Ödevin üç teslim dosyasını tek bir Git commit'inden paketle."""
+"""Ödevin üç teslim dosyasını bir Git sürümünden ve özel ekip bilgilerinden paketle."""
 
 import argparse
 import io
@@ -51,18 +51,28 @@ def validate_demo_timestamps(timestamps: object) -> None:
             raise ValueError(f"demo_timestamps.{segment} dakika:saniye biçiminde olmalı.")
 
 
-def validate_team_members(members: object) -> None:
+def prepare_team_members(members: object, student_ids: dict[str, str] | None) -> None:
     if not isinstance(members, list) or not members:
         raise ValueError("team_members boş olmayan bir ekip üyesi listesi olmalı.")
     for index, member in enumerate(members):
         if not isinstance(member, dict):
             raise ValueError(f"team_members[{index}] bir JSON nesnesi olmalı.")
+        username = member.get("github_username")
+        if student_ids is not None and isinstance(username, str):
+            member["student_id"] = student_ids.get(username)
         for field in TEAM_MEMBER_FIELDS:
             if not is_nonempty_text(member.get(field)):
-                raise ValueError(f"team_members[{index}].{field} boş olmayan bir metin olmalı.")
+                hint = (
+                    " Öğrenci numarasını --student-ids dosyasına yaz."
+                    if field == "student_id"
+                    else ""
+                )
+                raise ValueError(
+                    f"team_members[{index}].{field} boş olmayan bir metin olmalı.{hint}"
+                )
 
 
-def validate_manifest(manifest: bytes) -> None:
+def prepare_manifest(manifest: bytes, student_ids: dict[str, str] | None) -> bytes:
     data = json.loads(manifest)
     if not isinstance(data, dict):
         raise ValueError("SUBMISSION.json bir JSON nesnesi olmalı.")
@@ -74,7 +84,7 @@ def validate_manifest(manifest: bytes) -> None:
             raise ValueError(f"{field} boş olmayan metinlerden oluşan bir liste olmalı.")
 
     validate_demo_timestamps(data.get("demo_timestamps"))
-    validate_team_members(data.get("team_members"))
+    prepare_team_members(data.get("team_members"), student_ids)
 
     for field in LINK_FIELDS:
         value = data.get(field)
@@ -88,6 +98,19 @@ def validate_manifest(manifest: bytes) -> None:
             "::1",
         }:
             raise ValueError(f"{field} için dışarıdan erişilebilir bir HTTP adresi gir.")
+
+    if student_ids is None:
+        return manifest
+    return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def read_student_ids(path: Path) -> dict[str, str]:
+    if path.resolve().is_relative_to(REPO_ROOT):
+        raise ValueError("Öğrenci numarası dosyasını Git deposunun dışında tut.")
+    data = json.loads(path.read_bytes())
+    if not isinstance(data, dict) or not all(map(is_nonempty_text, data.values())):
+        raise ValueError("Öğrenci numarası dosyası GitHub kullanıcı adlarını metinlere eşlemeli.")
+    return data
 
 
 def validate_required_paths(paths: list[str]) -> None:
@@ -103,15 +126,14 @@ def validate_required_paths(paths: list[str]) -> None:
         raise ValueError(f"Git sürümünde eksik dosya veya dizinler: {', '.join(missing)}")
 
 
-def build_submission(output: Path) -> None:
+def build_submission(output: Path, student_ids: dict[str, str] | None = None) -> None:
     commit = git("rev-parse", "HEAD").decode().strip()
     snapshot = io.BytesIO(git("archive", "--format=zip", commit))
     with ZipFile(snapshot) as source:
         paths = sorted(item.filename for item in source.infolist() if not item.is_dir())
         validate_required_paths(paths)
 
-        manifest = source.read("SUBMISSION.json")
-        validate_manifest(manifest)
+        manifest = prepare_manifest(source.read("SUBMISSION.json"), student_ids)
         bundle = [f"Kromozom Ruleti | Git commit: {commit}\n"]
         for path in paths:
             name = Path(path).name
@@ -137,9 +159,11 @@ def build_submission(output: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", metavar="EkipAdi_Teslim.zip", type=Path)
+    parser.add_argument("--student-ids", type=Path, help="Depo dışındaki özel ekip JSON dosyası")
     args = parser.parse_args()
     try:
-        build_submission(args.output)
+        student_ids = read_student_ids(args.student_ids) if args.student_ids else None
+        build_submission(args.output, student_ids)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Teslim paketi oluşturulamadı: {error}\n")
     print(f"Teslim paketi oluşturuldu: {args.output}")
