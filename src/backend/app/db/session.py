@@ -62,9 +62,12 @@ class Database:
 
 def _create_engine(url: str) -> Engine:
     kwargs: dict[str, Any] = {"pool_pre_ping": True}
-    if make_url(url).get_backend_name() == "sqlite":
-        # Testlerde bellek içi SQLite: tek bağlantı bütün iş parçacıklarında paylaşılır.
-        kwargs.update(connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    database_url = make_url(url)
+    if database_url.get_backend_name() == "sqlite":
+        # Bellek içi test veritabanı tek bağlantıda yaşar. Dosyalı SQLite oturumları
+        # kendi bağlantılarını kullanır, böylece eşzamanlı işlemler birbirini geri almaz.
+        if database_url.database in (None, "", ":memory:"):
+            kwargs.update(connect_args={"check_same_thread": False}, poolclass=StaticPool)
         engine = create_engine(url, **kwargs)
         event.listen(engine, "connect", _enable_sqlite_foreign_keys)
         return engine
