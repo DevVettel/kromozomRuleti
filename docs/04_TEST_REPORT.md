@@ -91,16 +91,16 @@ docker compose up --build
 
 ## Test Sonuçları
 
-Rapor, PR #55 için 15 Aralık 2026'da `fc92469` commit'inde çalışan başarılı CI koşusuna
+Rapor, 21 Aralık 2026'da `main` dalının `a4f4b2d` commit'inde çalışan başarılı CI koşusuna
 dayanır. PostgreSQL 16 ile backend kontrolleri, frontend lint, tip denetimi, Vitest ve üretim
 derlemesi geçti. Docker imajı derlendi, `/health` ve kök sayfa yanıt verdi.
-[CI koşusu #49592679596](https://github.com/DevVettel/kromozomRuleti/actions/runs/49592679596)
+[CI koşusu #50893779328](https://github.com/DevVettel/kromozomRuleti/actions/runs/50893779328)
 
 | Paket | Test sayısı | Geçen | Kapsam |
 | :--- | :-: | :-: | :-: |
 | `tests/unit` | 264 | 264 | `core/` %99 (yerelde, yalnızca birim testleriyle) |
-| `tests/integration` | 97 | 97 | — |
-| **Backend toplam** | **361** | **361** | **%98** (`app`, 1265 deyimden 26'sı çalışmadı) |
+| `tests/integration` | 114 | 114 | — |
+| **Backend toplam** | **378** | **378** | **%98** (`app`, 1267 deyimden 20'si çalışmadı) |
 | frontend (Vitest, 12 dosya) | 98 | 98 | ölçülmüyor |
 
 Statik analiz: `ruff check` ve `ruff format --check` temiz; ESLint ve `tsc --noEmit` hatasız.
@@ -114,13 +114,19 @@ uygulama kodunu etkilemiyor.
 | :--- | :--- | :--- |
 | `main.py` | 24–34 | `lifespan`: testler `TestClient`'ı bağlam yöneticisi olmadan kullandığı için açılışta tablo kurma ve kapanış yolu koşmuyor; tablolar test fikstüründe kuruluyor |
 | `main.py` | 57–58 | Genel `500` işleyicisi; bilerek hata fırlatan bir uç yok |
-| `db/session.py` | 67–70, 78–80 | SQLite dalı: CI Postgres'e karşı koştuğu için çalışmıyor (yerelde ise Postgres dalı çalışmıyor) |
+| `db/session.py` | 70 | Bellek içi SQLite dalı: CI Postgres'e karşı koştuğu için çalışmıyor. Dosyalı SQLite dalını `test_database.py` CI'da da denetliyor |
 | `core/roulette.py` | 147–148, 152 | CI vakalarında ortak ebeveyn dağılımı boş kalmadı ve sayım sınırı aşılmadı |
 | `api/errors.py`, `core/constraints.py`, `core/likelihood.py`, `core/modes.py`, `core/risk.py` | birer satır | CI vakalarında tetiklenmeyen savunma dalları (ör. tanımsız HTTP hatası, geçersiz genotip) |
 
 Ölçülen süreler (geliştirme makinesi, Apple Silicon): 40 bireylik dört kuşaklı ailenin
 analizi ≈ 2 ms (AR için 442, XLR için 173 sayım durumu); eksik penetranslı 32 bireylik geniş
 ailede ≈ 31 ms (en çok AD, ≈ 11.500 durum). İki de `MAX_STATES` (200.000) sınırının çok altında.
+
+**Elle doğrulama (24 Aralık 2026, yerel sunucu, Chromium).** Üretim derlemesi FastAPI'den
+sunularak kistik fibrozis örneği denendi. AR tek mümkün model çıktı. AD gerekçesine tıklayınca
+II-2, I-1 ve I-2 çizimde vurgulandı. Çocuk riski %25, taşıyıcılık %50 göründü. Seed `12` ile
+100 çocuğun 29'u etkilendi. SVG ve PNG indi, paylaşım bağlantısı ayrı bir tarayıcı oturumunda
+aynı soyağacını açtı. 320 ve 390 piksel genişlikte sayfa yana kaymadı, konsolda hata görülmedi.
 
 ## Bilinen Kısıtlar
 
