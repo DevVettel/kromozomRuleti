@@ -2,8 +2,8 @@
 
 GitHub deposu herkese açık ve `main` dalı korumalı. [Uygulama](https://kromozom-ruleti.onrender.com/),
 [sağlık kontrolü](https://kromozom-ruleti.onrender.com/health) ve
-[canlı sürümün CI koşusu](https://github.com/DevVettel/kromozomRuleti/actions/runs/50893779328)
-oturum açılmadan görüntülenebilir. [Demo](05_DEMO.md) yerel olarak hazır.
+[son `main` CI koşusu](https://github.com/DevVettel/kromozomRuleti/actions/runs/52758629480)
+oturum açılmadan görüntülenebilir. [Demo videosu](https://youtu.be/_fozBM6NJHY) yayında.
 
 ## Teslimden önce
 

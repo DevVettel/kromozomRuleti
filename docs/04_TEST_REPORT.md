@@ -91,16 +91,16 @@ docker compose up --build
 
 ## Test Sonuçları
 
-Rapor, 21 Aralık 2026'da `main` dalının `a4f4b2d` commit'inde çalışan başarılı CI koşusuna
+Rapor, 30 Aralık 2026'da `main` dalının `7892657` commit'inde çalışan başarılı CI koşusuna
 dayanır. PostgreSQL 16 ile backend kontrolleri, frontend lint, tip denetimi, Vitest ve üretim
 derlemesi geçti. Docker imajı derlendi, `/health` ve kök sayfa yanıt verdi.
-[CI koşusu #50893779328](https://github.com/DevVettel/kromozomRuleti/actions/runs/50893779328)
+[CI koşusu #52758629480](https://github.com/DevVettel/kromozomRuleti/actions/runs/52758629480)
 
 | Paket | Test sayısı | Geçen | Kapsam |
 | :--- | :-: | :-: | :-: |
 | `tests/unit` | 264 | 264 | `core/` %99 (yerelde, yalnızca birim testleriyle) |
-| `tests/integration` | 114 | 114 | — |
-| **Backend toplam** | **378** | **378** | **%98** (`app`, 1267 deyimden 20'si çalışmadı) |
+| `tests/integration` | 122 | 122 | — |
+| **Backend toplam** | **386** | **386** | **%98** (`app`, 1271 deyimden 20'si çalışmadı) |
 | frontend (Vitest, 12 dosya) | 98 | 98 | ölçülmüyor |
 
 Statik analiz: `ruff check` ve `ruff format --check` temiz; ESLint ve `tsc --noEmit` hatasız.
@@ -114,7 +114,7 @@ uygulama kodunu etkilemiyor.
 | :--- | :--- | :--- |
 | `main.py` | 24–34 | `lifespan`: testler `TestClient`'ı bağlam yöneticisi olmadan kullandığı için açılışta tablo kurma ve kapanış yolu koşmuyor; tablolar test fikstüründe kuruluyor |
 | `main.py` | 57–58 | Genel `500` işleyicisi; bilerek hata fırlatan bir uç yok |
-| `db/session.py` | 70 | Bellek içi SQLite dalı: CI Postgres'e karşı koştuğu için çalışmıyor. Dosyalı SQLite dalını `test_database.py` CI'da da denetliyor |
+| `db/session.py` | 77 | Bellek içi SQLite dalı: CI Postgres'e karşı koştuğu için çalışmıyor. Dosyalı SQLite dalını `test_database.py` CI'da da denetliyor |
 | `core/roulette.py` | 147–148, 152 | CI vakalarında ortak ebeveyn dağılımı boş kalmadı ve sayım sınırı aşılmadı |
 | `api/errors.py`, `core/constraints.py`, `core/likelihood.py`, `core/modes.py`, `core/risk.py` | birer satır | CI vakalarında tetiklenmeyen savunma dalları (ör. tanımsız HTTP hatası, geçersiz genotip) |
 
@@ -166,7 +166,7 @@ koşularıdır. Starlette bağımlılığının yukarıda belirtilen uyarısı s
 Ayrı Chromium oturumunda SVG ve PNG dosyalarının biçimleri doğrulandı.
 Klavye ile bir birey seçildi ve silme sonrasında başlığa odak geri döndü.
 320 ve 390 pikselde belge genişliği ekran genişliğiyle aynı kaldı.
-Bu yerel sürüm için yeni bir uzak CI koşusu başlatılmadı.
+Bu değişiklikler 30 Aralık'ta #63 ile `main`'e alındı ve yukarıdaki CI koşusunda da geçti.
 
 ## Bilinen Kısıtlar
 
