@@ -197,3 +197,50 @@ def test_build_submission_keeps_webp_assets_in_the_text_bundle(submission_repo: 
         bundle = archive.read("repo_bundle.txt").decode()
         encoded = bundle.split(f"===== {asset} =====\n[WebP / Base64]\n", 1)[1]
         assert base64.b64decode(encoded.split("\n\n", 1)[0]) == image
+
+
+def test_video_override_is_applied_to_bundle_and_private_manifest(submission_repo: Path) -> None:
+    path = submission_repo / "SUBMISSION.json"
+    data = json.loads(path.read_bytes())
+    data["demo_video_url"] = None
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = build_package(
+        submission_repo, "--demo-video-url", "https://www.youtube.com/watch?v=ABC12345678&t=75"
+    )
+    assert result.returncode == 0, result.stderr
+    with ZipFile(submission_repo / "Teslim.zip") as archive:
+        link = "https://youtu.be/ABC12345678"
+        assert json.loads(archive.read("SUBMISSION.json"))["demo_video_url"] == link
+        assert link.encode() in archive.read("repo_bundle.txt")
+    assert json.loads(path.read_bytes())["demo_video_url"] is None
+
+
+@pytest.mark.parametrize(
+    "value", [None, "https://youtu.be/eksik", "https://youtube.com.example.org/watch?v=ABC12345678"]
+)
+def test_submission_needs_youtube_video(submission_repo: Path, value: str | None) -> None:
+    path = submission_repo / "SUBMISSION.json"
+    data = json.loads(path.read_bytes())
+    data["demo_video_url"] = value
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = build_package(submission_repo)
+    assert result.returncode == 1
+    assert "demo_video_url" in result.stderr
+    assert not (submission_repo / "Teslim.zip").exists()
+
+
+def test_draft_is_clearly_labelled(submission_repo: Path) -> None:
+    path = submission_repo / "SUBMISSION.json"
+    data = json.loads(path.read_bytes())
+    data["demo_video_url"] = None
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = build_package(submission_repo, "--draft")
+    assert result.returncode == 1
+    assert "TASLAK" in result.stderr
+    subprocess.run(
+        [sys.executable, "scripts/build_submission.py", "TASLAK.zip", "--draft"],
+        cwd=submission_repo,
+        check=True,
+    )
+    with ZipFile(submission_repo / "TASLAK.zip") as archive:
+        assert json.loads(archive.read("SUBMISSION.json"))["demo_video_url"] is None
