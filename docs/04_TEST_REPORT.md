@@ -91,16 +91,16 @@ docker compose up --build
 
 ## Test Sonuçları
 
-Rapor, PR #55 için 15 Aralık 2026'da `fc92469` commit'inde çalışan başarılı CI koşusuna
+Rapor, 21 Aralık 2026'da `main` dalının `a4f4b2d` commit'inde çalışan başarılı CI koşusuna
 dayanır. PostgreSQL 16 ile backend kontrolleri, frontend lint, tip denetimi, Vitest ve üretim
 derlemesi geçti. Docker imajı derlendi, `/health` ve kök sayfa yanıt verdi.
-[CI koşusu #49592679596](https://github.com/DevVettel/kromozomRuleti/actions/runs/49592679596)
+[CI koşusu #50893779328](https://github.com/DevVettel/kromozomRuleti/actions/runs/50893779328)
 
 | Paket | Test sayısı | Geçen | Kapsam |
 | :--- | :-: | :-: | :-: |
 | `tests/unit` | 264 | 264 | `core/` %99 (yerelde, yalnızca birim testleriyle) |
-| `tests/integration` | 97 | 97 | — |
-| **Backend toplam** | **361** | **361** | **%98** (`app`, 1265 deyimden 26'sı çalışmadı) |
+| `tests/integration` | 114 | 114 | — |
+| **Backend toplam** | **378** | **378** | **%98** (`app`, 1267 deyimden 20'si çalışmadı) |
 | frontend (Vitest, 12 dosya) | 98 | 98 | ölçülmüyor |
 
 Statik analiz: `ruff check` ve `ruff format --check` temiz; ESLint ve `tsc --noEmit` hatasız.
@@ -114,13 +114,59 @@ uygulama kodunu etkilemiyor.
 | :--- | :--- | :--- |
 | `main.py` | 24–34 | `lifespan`: testler `TestClient`'ı bağlam yöneticisi olmadan kullandığı için açılışta tablo kurma ve kapanış yolu koşmuyor; tablolar test fikstüründe kuruluyor |
 | `main.py` | 57–58 | Genel `500` işleyicisi; bilerek hata fırlatan bir uç yok |
-| `db/session.py` | 67–70, 78–80 | SQLite dalı: CI Postgres'e karşı koştuğu için çalışmıyor (yerelde ise Postgres dalı çalışmıyor) |
+| `db/session.py` | 70 | Bellek içi SQLite dalı: CI Postgres'e karşı koştuğu için çalışmıyor. Dosyalı SQLite dalını `test_database.py` CI'da da denetliyor |
 | `core/roulette.py` | 147–148, 152 | CI vakalarında ortak ebeveyn dağılımı boş kalmadı ve sayım sınırı aşılmadı |
 | `api/errors.py`, `core/constraints.py`, `core/likelihood.py`, `core/modes.py`, `core/risk.py` | birer satır | CI vakalarında tetiklenmeyen savunma dalları (ör. tanımsız HTTP hatası, geçersiz genotip) |
 
 Ölçülen süreler (geliştirme makinesi, Apple Silicon): 40 bireylik dört kuşaklı ailenin
 analizi ≈ 2 ms (AR için 442, XLR için 173 sayım durumu); eksik penetranslı 32 bireylik geniş
 ailede ≈ 31 ms (en çok AD, ≈ 11.500 durum). İki de `MAX_STATES` (200.000) sınırının çok altında.
+
+**Elle doğrulama (24 Aralık 2026, yerel sunucu, Chromium).** Üretim derlemesi FastAPI'den
+sunularak kistik fibrozis örneği denendi. AR tek mümkün model çıktı. AD gerekçesine tıklayınca
+II-2, I-1 ve I-2 çizimde vurgulandı. Çocuk riski %25, taşıyıcılık %50 göründü. Seed `12` ile
+100 çocuğun 29'u etkilendi. SVG ve PNG indi, paylaşım bağlantısı ayrı bir tarayıcı oturumunda
+aynı soyağacını açtı. 320 ve 390 piksel genişlikte sayfa yana kaymadı, konsolda hata görülmedi.
+
+### Canlı sürümün doğrulanması · 24 Aralık 2026
+
+[Uygulama](https://kromozom-ruleti.onrender.com) ve
+[sağlık kontrolü](https://kromozom-ruleti.onrender.com/health) dışarıdan açıldı.
+Render, `a4f4b2d` sürümünü çalıştırdı. Sağlık yanıtı `200`, ortam `production`,
+uygulama ve veritabanı durumları `ok` idi.
+
+| Sınama | Gözlenen sonuç |
+| --- | --- |
+| Sıfırdan aile çizimi | İki ebeveyn, bir oğul ve bir kız eklendi. Kızın sembolü fenotip değişince doldu. |
+| Kaydetme ve açma | Paylaşım adresi ayrı bir tarayıcı oturumunda dört bireyi geri getirdi. Geçici kayıt silindi, API `204` döndürdü. |
+| Kistik fibrozis örneği | Altı modelden yalnızca AR mümkün çıktı. AD gerekçesi II-2 ile iki ebeveyni vurguladı. |
+| Varsayımsal çocuk | I-1 ve I-2 için her iki tabloda etkilenme %25 ve taşıyıcılık %50 oldu. |
+| Simülasyon | `seed=12` ile ilk sonuç etkilenmiş kız, 100 çekilişte etkilenmiş çocuk sayısı 29 oldu. |
+
+Ayrıca Docker imajı yerelde yeniden derlendi. Dış veritabanı verilmeden çalıştırılan
+konteyner ana sayfayı sundu ve sağlık kontrolünde beklenen `not_configured` yanıtını verdi.
+
+### Yerel teslim sürümü · 24 Aralık 2026
+
+| Denetim | Sonuç |
+| --- | --- |
+| Python 3.12 ve PostgreSQL 16, geçici test veritabanı | 386/386 geçti, uygulama kapsamı %98 |
+| Python 3.12 ve SQLite | 386/386 geçti, uygulama kapsamı %98 |
+| Vitest | 98/98 geçti |
+| Ruff, biçim, ESLint, TypeScript ve Vite | Geçti |
+| Docker | Yeni imajda bellek içi SQLite ile `/` ve `/health` HTTP 200, veritabanı `ok` |
+| GitHub Actions iş akışının yerel denetimi | `actionlint` ve ShellCheck geçti |
+
+Yerel sürümde üç yeni veritabanı testi ve beş paketleme testi var. Adres
+ayrıştırma hatalarının örnek gizli değeri yığın izine taşımadığı, PostgreSQL
+sürücüsünün TLS seçeneklerini koruduğu ve eksik video adresiyle son paket
+üretilemediği kontrol ediliyor. İki veritabanı satırı aynı test kümesinin ayrı
+koşularıdır. Starlette bağımlılığının yukarıda belirtilen uyarısı sürüyor.
+
+Ayrı Chromium oturumunda SVG ve PNG dosyalarının biçimleri doğrulandı.
+Klavye ile bir birey seçildi ve silme sonrasında başlığa odak geri döndü.
+320 ve 390 pikselde belge genişliği ekran genişliğiyle aynı kaldı.
+Bu yerel sürüm için yeni bir uzak CI koşusu başlatılmadı.
 
 ## Bilinen Kısıtlar
 
@@ -130,8 +176,6 @@ ailede ≈ 31 ms (en çok AD, ≈ 11.500 durum). İki de `MAX_STATES` (200.000) 
   olur. Test edilen 40 bireylik ve eksik penetranslı 32 bireylik örnekler bu sınırın altında kaldı.
 - **Model varsayımları test kapsamını sınırlar.** De novo mutasyon, heteroplazmi, yaşa bağlı
   penetrans modellenmediği için bu durumlar test edilmez (PRD → Kapsam Dışı).
-- **Canlı ortam henüz doğrulanmadı.** Render + Neon deploy'u (#7) tamamlanana kadar `/health`
-  yalnızca CI'daki Docker konteynerinde ve yerelde denetleniyor.
-- **Arayüz uçtan uca (E2E) testi yok.** Editör etkileşimleri (sürükleme, seçme) otomatik test
-  edilmiyor; yerleşim algoritması saf fonksiyon olarak test ediliyor, etkileşim demo
-  öncesi elle kontrol listesiyle doğrulanıyor.
+- **Tarayıcı testleri CI dışında çalışır.** Canlı sürümün kayıt ve analiz akışı ayrı bir
+  Chromium oturumunda sınandı. GitHub Actions, arayüzde Vitest ve tip denetimini çalıştırır.
+  Ücretsiz sunucu uykuya geçtiğinde ilk isteğin yanıtı gecikebilir.

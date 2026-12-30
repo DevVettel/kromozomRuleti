@@ -30,3 +30,7 @@ build/
 # Teslim dosyaları (repoda değil, zip'te)
 repo_bundle.txt
 git_history.txt
+
+# Özel öğrenci bilgilerini içerebilen yerel arşivler
+*.zip
+ogrenci-numaralari.json

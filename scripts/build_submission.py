@@ -7,7 +7,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -73,7 +73,24 @@ def prepare_team_members(members: object, student_ids: dict[str, str] | None) ->
                 )
 
 
-def prepare_manifest(manifest: bytes, student_ids: dict[str, str] | None) -> bytes:
+def youtube_url(value: str) -> str:
+    url = urlsplit(value.strip())
+    code = ""
+    if url.hostname == "youtu.be":
+        code = url.path.removeprefix("/")
+    elif url.hostname in {"youtube.com", "www.youtube.com", "m.youtube.com"}:
+        if url.path == "/watch":
+            code = parse_qs(url.query).get("v", [""])[0]
+        elif url.path.startswith(("/shorts/", "/embed/", "/live/")):
+            code = url.path.split("/", 2)[2]
+    if url.scheme != "https" or not re.fullmatch(r"[A-Za-z0-9_-]{11}", code):
+        raise ValueError("demo_video_url için geçerli bir YouTube video bağlantısı gerekli.")
+    return f"https://youtu.be/{code}"
+
+
+def prepare_manifest(
+    manifest: bytes, student_ids: dict[str, str] | None, *, draft: bool = False
+) -> bytes:
     data = json.loads(manifest)
     if not isinstance(data, dict):
         raise ValueError("SUBMISSION.json bir JSON nesnesi olmalı.")
@@ -89,8 +106,12 @@ def prepare_manifest(manifest: bytes, student_ids: dict[str, str] | None) -> byt
 
     for field in LINK_FIELDS:
         value = data.get(field)
+        if draft and field == "demo_video_url" and value is None:
+            continue
         if not isinstance(value, str) or "DOLDURULACAK" in value.upper():
             raise ValueError(f"SUBMISSION.json içindeki {field} bağlantısını tamamla.")
+        if field == "demo_video_url":
+            youtube_url(value)
         url = urlsplit(value)
         if url.scheme not in {"http", "https"} or url.hostname in {
             None,
@@ -127,20 +148,33 @@ def validate_required_paths(paths: list[str]) -> None:
         raise ValueError(f"Git sürümünde eksik dosya veya dizinler: {', '.join(missing)}")
 
 
-def build_submission(output: Path, student_ids: dict[str, str] | None = None) -> None:
+def build_submission(
+    output: Path,
+    student_ids: dict[str, str] | None = None,
+    *,
+    video_url: str | None = None,
+    draft: bool = False,
+) -> None:
+    if draft and ("taslak" not in output.stem.lower() or video_url is not None):
+        raise ValueError("Taslak arşivin adında TASLAK olmalı ve video adresi verilmemeli.")
     commit = git("rev-parse", "HEAD").decode().strip()
     snapshot = io.BytesIO(git("archive", "--format=zip", commit))
     with ZipFile(snapshot) as source:
         paths = sorted(item.filename for item in source.infolist() if not item.is_dir())
         validate_required_paths(paths)
 
-        manifest = prepare_manifest(source.read("SUBMISSION.json"), student_ids)
+        public_manifest = source.read("SUBMISSION.json")
+        if video_url is not None:
+            fields = json.loads(public_manifest)
+            fields["demo_video_url"] = youtube_url(video_url)
+            public_manifest = (json.dumps(fields, ensure_ascii=False, indent=2) + "\n").encode()
+        manifest = prepare_manifest(public_manifest, student_ids, draft=draft)
         bundle = [f"Kromozom Ruleti | Git commit: {commit}\n"]
         for path in paths:
             name = Path(path).name
             if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
                 raise ValueError(f"Git sürümündeki ortam dosyasını kaldır: {path}")
-            data = source.read(path)
+            data = public_manifest if path == "SUBMISSION.json" else source.read(path)
             if Path(path).suffix.lower() == ".webp":
                 content = "[WebP / Base64]\n" + base64.encodebytes(data).decode("ascii").rstrip()
             else:
@@ -160,6 +194,8 @@ def build_submission(output: Path, student_ids: dict[str, str] | None = None) ->
         package.writestr("git_history.txt", history)
 
     with output.open("xb") as destination:
+        if student_ids is not None:
+            output.chmod(0o600)
         destination.write(archive.getbuffer())
 
 
@@ -167,13 +203,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", metavar="EkipAdi_Teslim.zip", type=Path)
     parser.add_argument("--student-ids", type=Path, help="Depo dışındaki özel ekip JSON dosyası")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--demo-video-url", help="Paket için liste dışı veya açık YouTube adresi")
+    mode.add_argument("--draft", action="store_true", help="Video bağlantısı bekleyen yerel taslak")
     args = parser.parse_args()
     try:
         student_ids = read_student_ids(args.student_ids) if args.student_ids else None
-        build_submission(args.output, student_ids)
+        build_submission(args.output, student_ids, video_url=args.demo_video_url, draft=args.draft)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Teslim paketi oluşturulamadı: {error}\n")
-    print(f"Teslim paketi oluşturuldu: {args.output}")
+    label = "Yerel taslak (teslim edilmez)" if args.draft else "Teslim paketi"
+    print(f"{label} oluşturuldu: {args.output}")
 
 
 if __name__ == "__main__":

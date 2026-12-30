@@ -1,58 +1,41 @@
-# Demo — Kontrol Listesi ve Video Senaryosu
+# Kromozom Ruleti demosu
 
-Videonun hedef süresi 4 dakika (sınır 3–5 dk). Bölüm başlangıçları `SUBMISSION.json`'daki
-`demo_timestamps` ile aynıdır; çekimden sonra gerçek sürelerle güncellenir.
+**Süre** 03:50 · **Görüntü** 1920 × 1080, 25 kare/sn · **Dil** Türkçe
 
-## 1. Çekimden önce elle kontrol
+Kayıt, ayrı bir Chromium penceresinde [canlı uygulamada](https://kromozom-ruleti.onrender.com/)
+alındı. Adres çubuğu ilk kareden itibaren görünür. Kayıtta kişisel masaüstü, gerçek aile
+bilgisi veya yönetim paneli yoktur. Seslendirmede Sound ile üretilen bir anlatıcı kullanıldı.
+Türkçe altyazılar MP4 içinde seçilebilir ve ayrı SRT olarak da saklanır.
 
-Canlı URL'de, gizli pencerede yapılır.
+## Bölümler
 
-**Canlı ortam**
-- [ ] `/health` → `"status": "ok"`, `"database": "ok"` (bu istek uyuyan sunucuyu da uyandırır)
-- [ ] `main`'deki son CI koşusu yeşil
-- [ ] Eğitim amaçlı kullanım uyarısı sayfa kaydırılınca da görünüyor
+| Başlangıç | Görüntü ve işlem |
+| --- | --- |
+| 00:00 | Canlı adres, projenin amacı ve [sağlık yanıtı](https://kromozom-ruleti.onrender.com/health) |
+| **00:15** | Soyağacı editöründe kurucu, eş, oğul ve kız ekleme. Kızın fenotipini değiştirme |
+| 00:55 | Kurgusal aileyi kaydetme, bağlantıyı kopyalama ve kaydı yeniden açma |
+| **01:15** | Kistik fibrozis örneğini yükleme ve altı kalıtım modelini karşılaştırma |
+| 01:35 | Otozomal dominant modelin elenme gerekçesi. II-2 ve ebeveynlerini çizimde gösterme |
+| 01:55 | Otozomal resesif modelin ağırlığını sonraki çocuğun riskinden ayırma |
+| 02:15 | I-1 ve I-2 için çocuk riski. Etkilenme %25, taşıyıcılık %50 |
+| 02:35 | Rulet ve yakınsama grafiği. Başlangıç değeri 12 ile 100 çocukta 29 etkilenmiş |
+| **02:55** | [GitHub Actions](https://github.com/DevVettel/kromozomRuleti/actions/runs/50893779328) üzerinde üç başarılı iş |
+| 03:15 | Kaynak dizini, proje kuralları ve yerel Codex CLI çıktısı |
+| 03:35 | YZ günlüğündeki üçüncü vaka ve hatalı örneğin tekrarlanmasını önleyen test |
 
-**Ana akış**
-- [ ] "Kistik fibrozis (AR)" örneği yükleniyor
-- [ ] Analiz: AR mümkün ve "En olası", diğer beş model imkânsız
-- [ ] AD kartındaki gerekçeye tıklayınca II-2 kırmızı, I-1 ve I-2 kesikli turuncu çerçeveleniyor
-- [ ] Baba I-1, anne I-2 → oğul ve kız için etkilenme %25, taşıyıcılık %50
-- [ ] Rulet, seed `12` → etkilenmiş bir kız (`DD`); 100 çocukta 29 etkilenmiş; tekrarında aynı sonuç
-- [ ] Kaydet → bağlantıyı kopyala → başka tarayıcıda aynı soyağacı açılıyor
-- [ ] SVG ve PNG iniyor
+Kalın yazılan üç başlangıç, `SUBMISSION.json` içindeki bölüm zamanlarıdır.
+Videodaki 378 backend testi, kayıtta gösterilen `a4f4b2d` sürümüne aittir.
+Son yerel test sonuçları [test raporunda](04_TEST_REPORT.md) yer alır.
 
-**Klavye** (fareye dokunmadan)
-- [ ] `Tab` ile bireylere ulaşılıyor, odak çerçevesi görünüyor, `Enter` ya da boşluk seçiyor
-- [ ] Birey silinince odak "Soyağacı" başlığında kalıyor
-- [ ] Odaklanan öğe üstteki uyarının altında kalmıyor
+## Tekrar denemek için
 
-**Telefon**
-- [ ] Sayfa yana kaymıyor (geniş soyağacı ve grafik kendi kutusunda kayar)
-- [ ] Yakınsama grafiğinin yazıları okunuyor
-
-> Seed `42`'yi kullanma: bu örnekte 100 çocukta 42 etkilenmiş çıkıyor. Hata değil, nadir bir
-> çekiliş; ama %25'e yakınsamayı anlatmak için kötü örnek.
-
-## 2. Çekim hazırlığı
-
-- Sunucu 15 dakika istek almazsa uyur: kayda başlamadan hemen önce siteyi aç.
-- Tarayıcı %125 yakınlaştırma, bildirimler kapalı. Ekranda `.env`, Neon ya da Render paneli olmasın.
-- Sekmeler: canlı uygulama, `/health`, GitHub Actions, `docs/03_AI_WORKFLOW.md`.
-
-## 3. Senaryo
-
-| Süre | Ekranda | Anlatılacak |
-| :--- | :--- | :--- |
-| 00:00–00:15 | Canlı URL, adres çubuğu görünür; `/health` | Proje adı, ekip, tek cümlelik vaat. Eğitim amaçlıdır, tanı aracı değildir. |
-| **00:15**–01:40 | Boş editör: kurucu erkek, eş, oğul, kız ekle; birinin fenotipini "Etkilenmiş" yap | Ürün turu: semboller (kare erkek, daire kadın, dolu etkilenmiş), otomatik yerleşim ve konum etiketleri. |
-| | Kaydet, bağlantıyı gizli pencerede aç | Veriler PostgreSQL'de; bağlantıyla paylaşılıyor, isim saklanmıyor. |
-| **01:40**–02:35 | Kistik fibrozis örneği → Analiz et → AD gerekçesine tıkla | Hata senaryosu: etkilenmemiş iki ebeveynin etkilenmiş çocuğu var, AD imkânsız. Uygulama yalnızca "hayır" demiyor, hangi bireyde neden kırıldığını gösteriyor. |
-| 02:35–03:10 | Çocuk riski %25 → seed `12`, ruleti çevir → 100 çocuk | %25 "dört çocuktan biri" garantisi değildir; küçük ailede sapma büyük, sayı arttıkça oran yaklaşır. |
-| **03:10**–03:35 | GitHub Actions'ta yeşil koşu, birleşmiş bir PR | Lint, tip kontrolü, testler, Docker imajı; yeşilse Render'a otomatik deploy. |
-| 03:35–04:00 | `CLAUDE.md`, ardından `03_AI_WORKFLOW.md`'den bir vaka | YZ aracına verilen kurallar ve YZ'nin yaptığı gerçek bir hatanın nasıl yakalandığı. |
-
-## 4. Çekimden sonra
-
-- [ ] Süre 3–5 dakika arasında, ses anlaşılır
-- [ ] Video "liste dışı" yüklendi, bağlantı gizli pencerede açılıyor
-- [ ] `SUBMISSION.json`: `demo_video_url`, `demo_timestamps`, `ci_run_url` dolduruldu
+- [x] Uygulamanın adresi ve sağlık kontrolü oturum açılmadan çalışıyor.
+- [x] AR kartı tek mümkün modeli gösteriyor. Diğer beş kart gerekçe sunuyor.
+- [x] AD gerekçesi birincil bireyi kırmızı, ebeveynleri turuncu kesikli çizgiyle vurguluyor.
+- [x] Tohum değeri 12 ile ilk sonuç etkilenmiş bir kız. Tekrarlanan yüzlü çekiliş 29/100.
+- [x] Kaydedilen aile başka bir oturumda açıldı. Kayıt sonunda yalnızca geçici demo ailesi
+      silindi. Videodaki örnek paylaşım bağlantısı bu nedenle artık çalışmaz.
+- [x] SVG ve PNG dışa aktarma, klavyeyle seçim ve silme sonrası odak kontrol edildi.
+- [x] 320 ve 390 piksel genişlikte sayfa yana taşmıyor. Grafik kendi alanında kaydırılabiliyor.
+- [x] MP4 görüntü ve ses akışları 230 saniye. Dosya baştan sona çözümlendi.
+- [x] [YouTube videosu](https://youtu.be/_fozBM6NJHY) oturum açmadan oynatılabiliyor.

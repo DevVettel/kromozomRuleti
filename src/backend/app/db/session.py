@@ -11,6 +11,7 @@ from typing import Any
 
 from sqlalchemy import Engine, create_engine, event, text
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -31,7 +32,13 @@ def normalize_url(url: str) -> str:
 class Database:
     def __init__(self, url: str) -> None:
         url = normalize_url(url)
-        self.engine = _create_engine(url)
+        try:
+            self.engine = _create_engine(url)
+        except (ArgumentError, ValueError, OverflowError):
+            # Hatalı port gibi alanlarda sürücü hata iletisine parolanın kendisini yazabilir.
+            raise ValueError(
+                "DATABASE_URL geçersiz. Bağlantı adresini ve port numarasını kontrol edin."
+            ) from None
         self._sessions = sessionmaker(self.engine, expire_on_commit=False)
         self._tables_ready = False
 
