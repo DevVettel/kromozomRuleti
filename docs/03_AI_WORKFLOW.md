@@ -8,7 +8,7 @@
 | Araç | Kim kullandı | Ne için |
 | :--- | :--- | :--- |
 | Claude Code (CLI) | Ekip | Proje fikri, PRD/mimari dokümanları, `CLAUDE.md` kural dosyası, iskelet |
-| OpenAI Codex | Enes | Katkı kılavuzu ve teslim paketinin otomasyonu |
+| OpenAI Codex | Enes | Katkı kılavuzu, teslim paketi, dağıtım hatasının teşhisi ve tarayıcı testleri |
 
 **Bağlam yönetimi:** Tüm araçlar kökteki `CLAUDE.md` dosyasını proje sözleşmesi olarak okur
 (`AGENTS.md` aynı dosyaya yönlendirir). Kurallar tek yerde tutulduğu için araç değiştirildiğinde
@@ -35,6 +35,16 @@ davranış değişmez. Mimari kararlar `docs/02_ARCHITECTURE.md` içindeki ADR'l
   geçti. Ödevdeki ZIP içeriğini ve `main` dalının son başarılı CI koşusunu doğruladı.
 - **Sonuç:** Teslim dosyaları aynı Git sürümünden üretilebilir. Paketleme komutu yer tutucu bağlantı
   içeren bir ZIP oluşturmadan hata verir.
+
+### Canlıya alma ve demo denetimi
+
+- **İstek** — “Sadece sayfa penceresini al kayda.”
+- **Uygulama** — Codex, masaüstünden ayrı bir Chromium oturumunda yalnızca proje
+  penceresini kaydetti. Otomatik denetimler, ekranda görünen beş elenmiş modeli,
+  iki risk tablosunu ve yüz çekilişin sonucunu kontrol etti. Kurgusal kayıt ayrı
+  bir oturumda açıldıktan sonra silindi.
+- **Ses** — Türkçe anlatımda Sound ile oluşturulan kurgusal bir ses kullanıldı.
+  Kimsenin sesi taklit edilmedi. Ekip üyelerinin numaraları kayıt dışında tutuldu.
 
 ## YZ Hataları ve İnsan Müdahalesi
 
@@ -123,3 +133,21 @@ davranış değişmez. Mimari kararlar `docs/02_ARCHITECTURE.md` içindeki ADR'l
 - **Ders:** YZ'nin yazdığı docstring kodun ne yaptığını değil, ne yapması gerektiğini
   anlatabilir. Doğruluk testleri tek başına yetmez; "sonuç doğru ama yanlış yoldan" hataları
   için ara durumu (burada sınır uzunluğu) doğrudan ölçen bir test gerekir.
+
+### Vaka 7 — İlk hata mesajı sonraki denemeyi açıklamadı
+
+İlk dağıtımda SQLAlchemy veritabanı adresini ayrıştıramadı. Eski hataya dayanarak
+aynı yönlendirmeyi tekrarlamak, ikinci denemede değişen hatayı gözden kaçırıyordu.
+Kullanıcı kaldığı noktadan devam etmek isteyince Codex son dağıtımın kaydını ve
+uygulamanın adresi nasıl işlediğini karşılaştırdı. Sürücü, bağlantı metninin bir
+bölümünü port numarası olarak yorumlamıştı.
+
+Neon'un ürettiği tek satırlık adres Render'daki `DATABASE_URL` alanına aktarıldı.
+Uygulama kodu değiştirilmeden dağıtım tamamlandı. `/health` yanıtında hem
+`status` hem de `database` alanının `ok` olduğu ve örnek analizin çalıştığı doğrulandı.
+Hata ayıklarken son dağıtımı kontrol etmek ve bağlantı bilgilerini raporlara
+kopyalamamak bu olayın iki önemli dersiydi.
+
+Yerel sürümde ayrıca geçersiz adresler için genel bir hata mesajı eklendi.
+İki regresyon testi, örnek gizli değerin biçimlendirilmiş yığın izinde yer
+almadığını doğruluyor. Bu önlem geçmiş dağıtımların günlüklerini değiştirmez.

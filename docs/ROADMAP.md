@@ -40,7 +40,7 @@ Kişi A = Enes Öztürk (genetik motor, API, veritabanı) · Kişi B = Emre Alma
 | A | ✅ 6 kalıtım modelinin tanımı: genotip alfabesi, cinsiyete göre genotipler, aktarım, penetrans (`core/modes.py`) |
 | B | ✅ Vite + React + TypeScript iskeleti; ESLint, Vitest, `typecheck` script'leri (`src/frontend`) |
 | B | ✅ Multi-stage Dockerfile: frontend derlenip FastAPI'den statik sunuluyor (ADR-03) |
-| B | Neon veritabanı + Render Web Service kurulumu, `main`'e birleştirmede otomatik deploy |
+| B | ✅ Neon ve Render kurulumu, canlı sağlık kontrolü. Otomatik dağıtım ayarı `render.yaml` içinde. |
 
 **Çıkış ölçütü:** `https://…onrender.com/health` → `200`, kök adres React sayfasını gösteriyor;
 CI'daki frontend işi gerçekten lint/test çalıştırıyor.
@@ -107,9 +107,9 @@ rulet canlıda çalışıyor ve aynı seed aynı sonucu veriyor.
 | A | ✅ `04_TEST_REPORT.md`: son CI koşusundan test sayıları, kapsam, bilinen kısıtlar |
 | A | ✅ `02_ARCHITECTURE.md`'yi koddaki son hâliyle karşılaştır, sapmaları düzelt |
 | B | ✅ Hızlı erişilebilirlik ve mobil görünüm geçişi; demo öncesi elle kontrol listesi |
-| B | Demo videosu: senaryo, kayıt (3–5 dk), zaman damgaları |
-| Ortak | `03_AI_WORKFLOW.md` son hâli, README canlı linkler, `SUBMISSION.json` linkleri |
-| Ortak | Repo **public**, `main` dal koruması, `repo_bundle.txt` + `git_history.txt`, `EkipAdi_Teslim.zip` |
+| B | ✅ 3 dk 50 sn Türkçe anlatımlı yerel demo ve zaman damgaları |
+| Ortak | ✅ YZ günlüğü, canlı uygulama, sağlık ve CI bağlantıları. Liste dışı video adresi bekleniyor. |
+| Ortak | Depo herkese açık, `main` korumalı. Yerel teslim taslağını video adresi eklendikten sonra son hâline getir. |
 
 **Çıkış ölçütü:** Ödev notebook'undaki Bölüm 6 kontrol listesinin beş maddesi de işaretli.
 

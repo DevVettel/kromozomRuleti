@@ -22,8 +22,22 @@ Ayrıntılar: [PRD](docs/01_PRD.md) · [Mimari](docs/02_ARCHITECTURE.md) ·
 
 ## Canlı Erişim
 
-- **Canlı uygulama:** _(deploy sonrası eklenecek)_
-- **Health check:** _(deploy sonrası eklenecek)_/health
+[Canlı uygulamayı aç](https://kromozom-ruleti.onrender.com/) ·
+[Sunucu ve veritabanı durumu](https://kromozom-ruleti.onrender.com/health) ·
+[GitHub Actions](https://github.com/DevVettel/kromozomRuleti/actions/runs/50893779328) ·
+[Demo akışı](docs/05_DEMO.md)
+
+İlk açılışta ücretsiz sunucunun uyanması yaklaşık bir dakika sürebilir.
+
+1. **Örnekleri aç** bağlantısına tıkla. **Kistik fibrozis (AR)** vakasını seçip editöre yükle.
+2. **Analiz et** düğmesine bas. Otozomal dominant kartındaki gerekçeye ve ardından
+   **Vurguyu çizimde gör** bağlantısına tıkla. Çizim, II-2 ile anne ve babasını işaretler.
+3. **Risk hesabı** bölümünde I-1 ve I-2'yi seç. Bu örnekte sonraki çocuk için etkilenme
+   olasılığı %25, taşıyıcılık olasılığı %50'dir.
+4. **Ruleti çevir** bölümünde aynı çifti seçip başlangıç değerini (Seed) `12` yap.
+   **100 çocuk simüle et** düğmesiyle beklenen %25 ile gözlenen %29'u karşılaştır.
+
+Paylaşım bağlantısına sahip herkes kaydı düzenleyebilir. Yalnızca kurgusal aileler kullan.
 
 ## Teknolojiler
 
