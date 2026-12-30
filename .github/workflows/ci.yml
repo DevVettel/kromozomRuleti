@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -61,31 +59,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Frontend henüz eklenmediyse adımları atla (iş yine de yeşil geçer).
-      - name: Frontend var mı?
-        id: detect
-        working-directory: .
-        run: |
-          if [ -f src/frontend/package.json ]; then echo "exists=true" >> "$GITHUB_OUTPUT";
-          else echo "exists=false" >> "$GITHUB_OUTPUT"; echo "Frontend yok, atlanıyor."; fi
-
       - uses: actions/setup-node@v4
-        if: steps.detect.outputs.exists == 'true'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: src/frontend/package-lock.json
 
-      - if: steps.detect.outputs.exists == 'true'
-        run: npm ci
-      - if: steps.detect.outputs.exists == 'true'
-        run: npm run lint
-      - if: steps.detect.outputs.exists == 'true'
-        run: npm run typecheck
-      - if: steps.detect.outputs.exists == 'true'
-        run: npm test
-      - if: steps.detect.outputs.exists == 'true'
-        run: npm run build
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
 
   docker:
     name: Docker imajı derleniyor ve /health yanıt veriyor
@@ -101,6 +85,7 @@ jobs:
         run: |
           docker run -d --name app -p 8000:8000 kromozom-ruleti:ci
           for i in $(seq 1 20); do
+            echo "Sağlık kontrolü $i/20"
             if curl -fsS http://localhost:8000/health; then echo; exit 0; fi
             sleep 1
           done
