@@ -38,4 +38,4 @@ Son yerel test sonuçları [test raporunda](04_TEST_REPORT.md) yer alır.
 - [x] SVG ve PNG dışa aktarma, klavyeyle seçim ve silme sonrası odak kontrol edildi.
 - [x] 320 ve 390 piksel genişlikte sayfa yana taşmıyor. Grafik kendi alanında kaydırılabiliyor.
 - [x] MP4 görüntü ve ses akışları 230 saniye. Dosya baştan sona çözümlendi.
-- [ ] YouTube bağlantısı dışarıdan erişilebilir durumda. Bu adım yerel teslimden sonra yapılır.
+- [x] [YouTube videosu](https://youtu.be/_fozBM6NJHY) oturum açmadan oynatılabiliyor.

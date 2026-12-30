@@ -25,6 +25,7 @@ Ayrıntılar: [PRD](docs/01_PRD.md) · [Mimari](docs/02_ARCHITECTURE.md) ·
 [Canlı uygulamayı aç](https://kromozom-ruleti.onrender.com/) ·
 [Sunucu ve veritabanı durumu](https://kromozom-ruleti.onrender.com/health) ·
 [GitHub Actions](https://github.com/DevVettel/kromozomRuleti/actions/runs/50893779328) ·
+[Demo videosu](https://youtu.be/_fozBM6NJHY) ·
 [Demo akışı](docs/05_DEMO.md)
 
 İlk açılışta ücretsiz sunucunun uyanması yaklaşık bir dakika sürebilir.

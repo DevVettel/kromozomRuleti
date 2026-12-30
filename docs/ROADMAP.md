@@ -108,8 +108,8 @@ rulet canlıda çalışıyor ve aynı seed aynı sonucu veriyor.
 | A | ✅ `02_ARCHITECTURE.md`'yi koddaki son hâliyle karşılaştır, sapmaları düzelt |
 | B | ✅ Hızlı erişilebilirlik ve mobil görünüm geçişi; demo öncesi elle kontrol listesi |
 | B | ✅ 3 dk 50 sn Türkçe anlatımlı yerel demo ve zaman damgaları |
-| Ortak | ✅ YZ günlüğü, canlı uygulama, sağlık ve CI bağlantıları. Liste dışı video adresi bekleniyor. |
-| Ortak | Depo herkese açık, `main` korumalı. Yerel teslim taslağını video adresi eklendikten sonra son hâline getir. |
+| Ortak | ✅ YZ günlüğü, canlı uygulama, sağlık ve CI bağlantıları. [Demo videosu](https://youtu.be/_fozBM6NJHY) yayında. |
+| Ortak | Depo herkese açık, `main` korumalı. Son teslim arşivi birleştirmeden sonra üretilecek. |
 
 **Çıkış ölçütü:** Ödev notebook'undaki Bölüm 6 kontrol listesinin beş maddesi de işaretli.
 
